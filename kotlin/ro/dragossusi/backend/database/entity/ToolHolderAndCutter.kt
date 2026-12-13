@@ -1,3 +1,5 @@
+package ro.dragossusi.backend.database.entity
+
 import androidx.room.Embedded
 import androidx.room.Relation
 

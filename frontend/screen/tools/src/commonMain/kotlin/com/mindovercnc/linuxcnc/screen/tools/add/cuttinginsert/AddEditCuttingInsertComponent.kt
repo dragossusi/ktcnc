@@ -2,8 +2,8 @@ package com.mindovercnc.linuxcnc.screen.tools.add.cuttinginsert
 
 import com.mindovercnc.linuxcnc.screen.AppScreenComponent
 import com.mindovercnc.linuxcnc.screen.tools.add.AddEditItemComponent
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.MadeOf
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.MadeOf
 import ro.dragossusi.model.InsertClearance
 import ro.dragossusi.model.InsertShape
 import ro.dragossusi.model.MountingAndChipBreaker

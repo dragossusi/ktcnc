@@ -1,11 +1,11 @@
 package com.mindovercnc.data.lathehal.local
 
-import com.mindovercnc.data.lathehal.HalRepository
+import ro.dragossusi.data.lathehal.api.HalRepository
 import com.mindovercnc.linuxcnc.HalHandler
 import com.mindovercnc.linuxcnc.model.HalPin
-import com.mindovercnc.data.lathehal.model.JoystickPosition
-import com.mindovercnc.data.lathehal.model.JoystickStatus
-import com.mindovercnc.data.lathehal.model.SpindleSwitchStatus
+import ro.dragossusi.data.lathehal.api.model.JoystickPosition
+import ro.dragossusi.data.lathehal.api.model.JoystickStatus
+import ro.dragossusi.data.lathehal.api.model.SpindleSwitchStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

@@ -1,7 +1,7 @@
 package com.mindovercnc.data.linuxcnc.local
 
-import com.mindovercnc.data.linuxcnc.FileSystemRepository
-import com.mindovercnc.dispatchers.IoDispatcher
+import ro.dragossusi.data.linuxcnc.api.FileSystemRepository
+import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.model.extension
 import okio.FileSystem
 import okio.Path

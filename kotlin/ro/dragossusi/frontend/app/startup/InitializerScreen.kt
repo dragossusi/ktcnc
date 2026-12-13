@@ -9,7 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import initializer.Initializer
+import ro.dragossusi.initializer.Initializer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import org.kodein.di.compose.rememberInstance

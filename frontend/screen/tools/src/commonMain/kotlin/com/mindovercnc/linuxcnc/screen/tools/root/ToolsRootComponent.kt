@@ -3,9 +3,9 @@ package com.mindovercnc.linuxcnc.screen.tools.root
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
 import com.mindovercnc.linuxcnc.screen.tools.root.child.ToolsChild
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
 import ro.dragossusi.model.FeedsAndSpeeds
 import kotlinx.serialization.Serializable
 

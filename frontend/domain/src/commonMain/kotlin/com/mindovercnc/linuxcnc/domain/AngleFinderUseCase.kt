@@ -1,17 +1,17 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.lathehal.HalRepository
-import com.mindovercnc.data.linuxcnc.CncCommandRepository
-import com.mindovercnc.data.linuxcnc.CncStatusRepository
-import com.mindovercnc.data.linuxcnc.IniFileRepository
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
+import ro.dragossusi.data.lathehal.api.HalRepository
+import ro.dragossusi.data.linuxcnc.api.CncCommandRepository
+import ro.dragossusi.data.linuxcnc.api.CncStatusRepository
+import ro.dragossusi.data.linuxcnc.api.IniFileRepository
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
 import com.mindovercnc.linuxcnc.domain.model.AngleFinderState
 import ro.dragossusi.format.stripZeros
-import com.mindovercnc.linuxcnc.settings.SettingsRepository
+import ro.dragossusi.data.settings.api.SettingsRepository
 import ro.dragossusi.model.CncStateMessage
 import ro.dragossusi.model.codegen.CodegenPoint
-import com.mindovercnc.repository.CncMessagesRepository
+import ro.dragossusi.data.common.api.CncMessagesRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import linuxcnc.getDisplayablePosition

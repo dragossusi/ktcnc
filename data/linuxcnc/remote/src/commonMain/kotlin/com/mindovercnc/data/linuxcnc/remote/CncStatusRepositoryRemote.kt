@@ -1,6 +1,6 @@
 package com.mindovercnc.data.linuxcnc.remote
 
-import com.mindovercnc.data.linuxcnc.CncStatusRepository
+import ro.dragossusi.data.linuxcnc.api.CncStatusRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

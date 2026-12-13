@@ -1,8 +1,8 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.linuxcnc.CncCommandRepository
-import com.mindovercnc.data.linuxcnc.CncStatusRepository
-import com.mindovercnc.data.linuxcnc.VarFileRepository
+import ro.dragossusi.data.linuxcnc.api.CncCommandRepository
+import ro.dragossusi.data.linuxcnc.api.CncStatusRepository
+import ro.dragossusi.data.linuxcnc.api.VarFileRepository
 import kotlinx.coroutines.flow.*
 import ro.dragossusi.proto.linuxcnc.status.TaskMode
 import com.mindovercnc.linuxcnc.domain.model.OffsetEntry

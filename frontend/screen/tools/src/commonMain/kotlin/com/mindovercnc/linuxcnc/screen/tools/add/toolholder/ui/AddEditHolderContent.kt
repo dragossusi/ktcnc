@@ -24,8 +24,8 @@ import com.mindovercnc.linuxcnc.screen.tools.add.toolholder.AddEditToolHolderCom
 import com.mindovercnc.linuxcnc.screen.tools.add.toolholder.AddEditToolHolderState
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.ui.LatheToolView
 import com.mindovercnc.linuxcnc.screen.tools.root.ToolsRootComponent
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.ToolHolderType
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.ToolHolderType
 import androidx.compose.material3.VerticalDivider
 import scroll.draggableScroll
 

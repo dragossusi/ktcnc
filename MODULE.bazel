@@ -1,7 +1,7 @@
 bazel_dep(name = "bazel_skylib", version = "1.9.0")
 bazel_dep(name = "rules_jvm_external", version = "6.9")
-bazel_dep(name = "rules_android", version = "0.6.6")
-bazel_dep(name = "rules_java", version = "8.9.0")
+bazel_dep(name = "rules_android", version = "0.8.2")
+bazel_dep(name = "rules_java", version = "9.3.0")
 
 remote_android_extensions = use_extension(
     "@rules_android//bzlmod_extensions:android_extensions.bzl",
@@ -33,9 +33,11 @@ maven.install(
         # okio
         "com.squareup.okio:okio:3.16.0",
         # room
-        "androidx.room:room-runtime:2.8.4",
+        "androidx.room:room-runtime-jvm:2.8.4",
         "androidx.room:room-compiler:2.8.4",  # Required for the processor
-        "androidx.room:room-common:2.8.4",
+        "androidx.room:room-common-jvm:2.8.4",
+        # sqlite
+        "androidx.sqlite:sqlite-bundled-jvm:2.6.2",
         # bignum
         "com.ionspin.kotlin:bignum-jvm:0.3.10",
     ],
@@ -47,9 +49,21 @@ maven.install(
 use_repo(maven, "maven")
 
 # kotlin
-bazel_dep(name = "rules_kotlin", version = "2.2.2")
+bazel_dep(name = "rules_kotlin", version = "2.3.20")
 
 register_toolchains("//:kotlin_toolchain")
 
 bazel_dep(name = "linuxcnc_proto")
 local_path_override(module_name = "linuxcnc_proto", path="/home/dragos/IdeaProjects/linuxcnc-proto")
+
+single_version_override(
+    module_name = "abseil-cpp",
+    version = "20260526.0",
+)
+
+archive_override(
+    module_name = "rules_jvm_external",
+    integrity = "sha256-C7GlpN/bH/0nFIWN+rXDdw6bMNAVuvei2Yaxhaabjuc=",
+    strip_prefix = "rules_jvm_external-6.9",
+    urls = ["https://github.com/bazel-contrib/rules_jvm_external/archive/refs/tags/6.9.tar.gz"],
+)

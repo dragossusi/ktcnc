@@ -4,7 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.domain.tools.LatheToolUseCase
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
 import com.mindovercnc.linuxcnc.screen.tools.list.ui.LatheToolDeleteModel
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.LatheTool
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.kodein.di.DI

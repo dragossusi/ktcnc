@@ -1,8 +1,8 @@
 package com.mindovercnc.data.linuxcnc.remote
 
-import com.mindovercnc.dispatchers.NewSingleThreadDispatcher
-import com.mindovercnc.dispatchers.createScope
-import com.mindovercnc.data.linuxcnc.SystemMessageRepository
+import ro.dragossusi.dispatcher.NewSingleThreadDispatcher
+import ro.dragossusi.dispatcher.createScope
+import ro.dragossusi.data.linuxcnc.api.SystemMessageRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted

@@ -1,9 +1,9 @@
 package com.mindovercnc.data.linuxcnc.local
 
-import com.mindovercnc.data.linuxcnc.IniFilePath
-import com.mindovercnc.data.linuxcnc.IniFileRepository
-import com.mindovercnc.data.linuxcnc.model.G53AxisLimits
-import com.mindovercnc.data.linuxcnc.model.IniFile
+import ro.dragossusi.data.linuxcnc.api.IniFilePath
+import ro.dragossusi.data.linuxcnc.api.IniFileRepository
+import ro.dragossusi.data.linuxcnc.api.model.G53AxisLimits
+import ro.dragossusi.data.linuxcnc.api.model.IniFile
 import mu.KotlinLogging
 import okio.Path.Companion.toOkioPath
 import java.io.BufferedReader

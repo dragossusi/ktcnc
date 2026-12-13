@@ -3,8 +3,8 @@ package com.mindovercnc.linuxcnc.screen.tools.add.cuttinginsert
 import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.domain.tools.CuttingInsertUseCase
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.MadeOf
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.MadeOf
 import ro.dragossusi.model.InsertClearance
 import ro.dragossusi.model.InsertShape
 import ro.dragossusi.model.MountingAndChipBreaker

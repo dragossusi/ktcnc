@@ -1,9 +1,11 @@
+package ro.dragossusi.backend.database.di
+
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.mindovercnc.database.KtcncDatabase
-import com.mindovercnc.database.initializer.DummyToolsInitializer
-import initializer.Initializer
-import initializer.SimpleInitializer
+import ro.dragossusi.backend.database.KtcncDatabase
+import ro.dragossusi.backend.database.initializer.DummyToolsInitializer
+import ro.dragossusi.initializer.Initializer
+import ro.dragossusi.initializer.SimpleInitializer
 import kotlinx.coroutines.Dispatchers
 import org.kodein.di.DI
 import org.kodein.di.bindProvider

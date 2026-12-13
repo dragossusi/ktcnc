@@ -1,8 +1,8 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.lathehal.HalRepository
+import ro.dragossusi.data.lathehal.api.HalRepository
 import ro.dragossusi.model.HandWheelsUiModel
-import com.mindovercnc.repository.TaskStatusRepository
+import ro.dragossusi.data.common.api.TaskStatusRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce

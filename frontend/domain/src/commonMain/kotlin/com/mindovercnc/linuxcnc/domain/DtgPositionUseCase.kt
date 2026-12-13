@@ -1,6 +1,6 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.repository.MotionStatusRepository
+import ro.dragossusi.data.common.api.MotionStatusRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map

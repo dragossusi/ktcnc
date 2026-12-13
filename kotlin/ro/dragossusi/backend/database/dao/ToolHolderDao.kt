@@ -1,6 +1,8 @@
+package ro.dragossusi.backend.database.dao
+
 import androidx.room.*
-import com.mindovercnc.database.entity.ToolHolderAndCutter
-import com.mindovercnc.database.entity.ToolHolderEntity
+import ro.dragossusi.backend.database.entity.ToolHolderAndCutter
+import ro.dragossusi.backend.database.entity.ToolHolderEntity
 
 @Dao
 abstract class ToolHolderDao {

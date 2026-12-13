@@ -1,8 +1,10 @@
+package ro.dragossusi.backend.database.entity
+
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-import com.mindovercnc.linuxcnc.tools.model.ToolHolderType
+import ro.dragossusi.data.lathetools.api.model.ToolHolderType
 
 @Entity(
     tableName = "tool_holder",

@@ -1,6 +1,6 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.linuxcnc.model.G53AxisLimits
+import ro.dragossusi.data.linuxcnc.api.model.G53AxisLimits
 import ro.dragossusi.format.stripZeros
 import ro.dragossusi.formattoRadians
 import ro.dragossusi.model.Axis

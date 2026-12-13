@@ -1,6 +1,6 @@
 package com.mindovercnc.data.linuxcnc.local
 
-import com.mindovercnc.data.linuxcnc.CncCommandRepository
+import ro.dragossusi.data.linuxcnc.api.CncCommandRepository
 import com.mindovercnc.linuxcnc.CommandWriter
 import linuxcnc.mode
 import linuxcnc.stateNum

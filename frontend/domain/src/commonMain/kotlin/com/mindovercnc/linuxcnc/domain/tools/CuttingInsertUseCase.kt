@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.domain.tools
 
-import com.mindovercnc.linuxcnc.tools.CuttingInsertsRepository
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.CuttingInsertsRepository
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
 
 class CuttingInsertUseCase
 constructor(private val cuttingInsertsRepository: CuttingInsertsRepository) {

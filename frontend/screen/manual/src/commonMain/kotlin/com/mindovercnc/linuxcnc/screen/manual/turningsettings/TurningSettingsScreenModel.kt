@@ -2,10 +2,10 @@ package com.mindovercnc.linuxcnc.screen.manual.turningsettings
 
 import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
-import com.mindovercnc.linuxcnc.settings.SettingsRepository
-import com.mindovercnc.linuxcnc.settings.model.BooleanKey
-import com.mindovercnc.linuxcnc.settings.model.DoubleKey
-import com.mindovercnc.linuxcnc.settings.model.IntegerKey
+import ro.dragossusi.data.settings.api.SettingsRepository
+import ro.dragossusi.data.settings.api.model.BooleanKey
+import ro.dragossusi.data.settings.api.model.DoubleKey
+import ro.dragossusi.data.settings.api.model.IntegerKey
 import kotlinx.coroutines.flow.update
 import org.kodein.di.DI
 import org.kodein.di.instance

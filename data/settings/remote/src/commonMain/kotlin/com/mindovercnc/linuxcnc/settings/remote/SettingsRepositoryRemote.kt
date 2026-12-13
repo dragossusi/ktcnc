@@ -1,9 +1,9 @@
 package com.mindovercnc.linuxcnc.settings.remote
 
-import com.mindovercnc.linuxcnc.settings.model.BooleanKey
-import com.mindovercnc.linuxcnc.settings.model.DoubleKey
-import com.mindovercnc.linuxcnc.settings.model.IntegerKey
-import com.mindovercnc.linuxcnc.settings.SettingsRepository
+import ro.dragossusi.data.settings.api.model.BooleanKey
+import ro.dragossusi.data.settings.api.model.DoubleKey
+import ro.dragossusi.data.settings.api.model.IntegerKey
+import ro.dragossusi.data.settings.api.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import mu.KotlinLogging

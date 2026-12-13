@@ -1,8 +1,8 @@
 package com.mindovercnc.data.linuxcnc.local
 
-import com.mindovercnc.data.linuxcnc.SystemMessageRepository
-import com.mindovercnc.dispatchers.NewSingleThreadDispatcher
-import com.mindovercnc.dispatchers.createScope
+import ro.dragossusi.data.linuxcnc.api.SystemMessageRepository
+import ro.dragossusi.dispatcher.NewSingleThreadDispatcher
+import ro.dragossusi.dispatcher.createScope
 import com.mindovercnc.linuxcnc.ErrorReader
 import kotlinx.coroutines.flow.*
 import mu.KotlinLogging

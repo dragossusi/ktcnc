@@ -1,8 +1,8 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.lathehal.HalRepository
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
+import ro.dragossusi.data.lathehal.api.HalRepository
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
 import kotlinx.coroutines.flow.*
 
 class ManualToolChangeUseCase(

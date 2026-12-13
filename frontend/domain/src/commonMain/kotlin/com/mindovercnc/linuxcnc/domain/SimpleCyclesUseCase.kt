@@ -1,14 +1,14 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.lathehal.HalRepository
-import com.mindovercnc.data.linuxcnc.CncCommandRepository
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
+import ro.dragossusi.data.lathehal.api.HalRepository
+import ro.dragossusi.data.linuxcnc.api.CncCommandRepository
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
 import ro.dragossusi.format.stripZeros
-import com.mindovercnc.linuxcnc.settings.SettingsRepository
+import ro.dragossusi.data.settings.api.SettingsRepository
 import ro.dragossusi.model.SimpleCycle
 import ro.dragossusi.model.SimpleCycleParameters
-import com.mindovercnc.repository.TaskStatusRepository
+import ro.dragossusi.data.common.api.TaskStatusRepository
 import kotlinx.coroutines.flow.*
 import ro.dragossusi.proto.linuxcnc.status.TaskMode
 

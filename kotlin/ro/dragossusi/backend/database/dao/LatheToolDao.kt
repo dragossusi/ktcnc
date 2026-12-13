@@ -1,5 +1,7 @@
+package ro.dragossusi.backend.database.dao
+
 import androidx.room.*
-import com.mindovercnc.database.entity.LatheToolEntity
+import ro.dragossusi.backend.database.entity.LatheToolEntity
 
 @Dao
 abstract class LatheToolDao {

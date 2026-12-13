@@ -4,8 +4,16 @@ kt_jvm_library(
     name = "database",
     srcs = glob(["**/*.kt"]),
     plugins = ["//third_party/kotlin/room:room_ksp_plugin"],
+    visibility = ["//visibility:public"],
     deps = [
-        "@maven//:androidx_room_room_common",
-        "@maven//:androidx_room_room_runtime",
+        "//kotlin/ro/dragossusi/data/lathetools/api",
+        "//kotlin/ro/dragossusi/initializer",
+        "//kotlin/ro/dragossusi/model",
+        "@maven//:androidx_room_room_common_jvm",
+        "@maven//:androidx_room_room_runtime_jvm",
+        "@maven//:androidx_sqlite_sqlite_bundled_jvm",
+        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
     ],
 )

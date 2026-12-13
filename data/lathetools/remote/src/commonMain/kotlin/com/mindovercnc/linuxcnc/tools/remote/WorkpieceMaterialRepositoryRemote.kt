@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.tools.remote
 
-import com.mindovercnc.linuxcnc.tools.WorkpieceMaterialRepository
-import com.mindovercnc.linuxcnc.tools.model.WorkpieceMaterial
+import ro.dragossusi.data.lathetools.api.WorkpieceMaterialRepository
+import ro.dragossusi.data.lathetools.api.model.WorkpieceMaterial
 import mu.KotlinLogging
 
 

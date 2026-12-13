@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.screen.tools.add.toolholder
 
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.ToolHolderType
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.ToolHolderType
 
 data class AddEditToolHolderState(
     val holderNumber: Int? = null,

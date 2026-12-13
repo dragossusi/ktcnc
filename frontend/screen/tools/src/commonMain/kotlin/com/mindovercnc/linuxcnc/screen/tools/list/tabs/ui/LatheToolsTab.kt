@@ -26,8 +26,8 @@ import com.mindovercnc.linuxcnc.screen.tools.list.tabs.data.LatheToolColumns
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.LatheToolsState
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.DirectionItem
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.TipOrientationUi
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.LatheTool
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format
 import scroll.VerticalScrollbar

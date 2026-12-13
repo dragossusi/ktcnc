@@ -1,6 +1,6 @@
 package com.mindovercnc.data.linuxcnc.remote
 
-import com.mindovercnc.data.linuxcnc.FileSystemRepository
+import ro.dragossusi.data.linuxcnc.api.FileSystemRepository
 import io.ktor.client.*
 import kotlinx.rpc.krpc.ktor.client.rpc
 import kotlinx.rpc.krpc.ktor.client.rpcConfig

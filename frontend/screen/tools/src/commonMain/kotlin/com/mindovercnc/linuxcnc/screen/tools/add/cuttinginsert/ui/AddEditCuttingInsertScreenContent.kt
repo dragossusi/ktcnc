@@ -18,7 +18,7 @@ import com.mindovercnc.linuxcnc.screen.tools.add.cuttinginsert.AddEditCuttingIns
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.cuttinginsert.ui.FeedsAndSpeedsTable
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.cuttinginsert.ui.StandardInsert
 import com.mindovercnc.linuxcnc.screen.tools.root.ToolsRootComponent
-import com.mindovercnc.linuxcnc.tools.model.MadeOf
+import ro.dragossusi.data.lathetools.api.model.MadeOf
 import androidx.compose.material3.VerticalDivider
 
 @Composable

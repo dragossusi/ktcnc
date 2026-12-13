@@ -1,9 +1,9 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
-import com.mindovercnc.linuxcnc.tools.CuttingInsertsRepository
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
+import ro.dragossusi.data.lathetools.api.CuttingInsertsRepository
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
 
 class InsertsAndMaterialsUseCase(
     ioDispatcher: IoDispatcher,

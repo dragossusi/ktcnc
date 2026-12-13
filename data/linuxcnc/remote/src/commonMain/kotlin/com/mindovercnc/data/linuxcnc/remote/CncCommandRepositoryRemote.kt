@@ -1,6 +1,6 @@
 package com.mindovercnc.data.linuxcnc.remote
 
-import com.mindovercnc.data.linuxcnc.CncCommandRepository
+import ro.dragossusi.data.linuxcnc.api.CncCommandRepository
 import mu.KotlinLogging
 import ro.dragossusi.proto.linuxcnc.*
 import ro.dragossusi.proto.linuxcnc.status.JogMode

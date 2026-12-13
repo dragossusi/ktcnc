@@ -8,7 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.LatheTool
 
 data class LatheToolDeleteModel(
     val latheTool: LatheTool

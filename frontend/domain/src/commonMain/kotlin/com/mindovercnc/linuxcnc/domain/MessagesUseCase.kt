@@ -2,8 +2,8 @@ package com.mindovercnc.linuxcnc.domain
 
 import com.mindovercnc.linuxcnc.domain.model.Message
 import ro.dragossusi.model.CncStateMessage
-import com.mindovercnc.repository.CncMessagesRepository
-import com.mindovercnc.repository.EmcMessagesRepository
+import ro.dragossusi.data.common.api.CncMessagesRepository
+import ro.dragossusi.data.common.api.EmcMessagesRepository
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import mu.KotlinLogging

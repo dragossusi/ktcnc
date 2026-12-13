@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.screen.tools.list.tabs.toolholder
 
 import com.mindovercnc.linuxcnc.screen.AppScreenComponent
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
 
 interface HoldersToolsComponent : AppScreenComponent<HoldersToolsState> {
     fun requestDeleteToolHolder(toolHolder: ToolHolder)

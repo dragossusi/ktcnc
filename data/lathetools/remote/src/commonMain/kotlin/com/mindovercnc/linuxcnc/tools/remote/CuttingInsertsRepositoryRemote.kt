@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.tools.remote
 
-import com.mindovercnc.linuxcnc.tools.CuttingInsertsRepository
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.CuttingInsertsRepository
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
 import mu.KotlinLogging
 
 /** Implementation for [CuttingInsertsRepository]. */

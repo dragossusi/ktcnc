@@ -1,6 +1,6 @@
 package com.mindovercnc.data.lathehal.remote.di
 
-import com.mindovercnc.data.lathehal.HalRepository
+import ro.dragossusi.data.lathehal.api.HalRepository
 import com.mindovercnc.data.lathehal.remote.HalRepositoryRemote
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton

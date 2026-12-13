@@ -1,8 +1,8 @@
 import ro.dragossusi.model.CncStateMessage
-import com.mindovercnc.repository.CncMessagesRepository
-import com.mindovercnc.repository.MotionStatusRepository
-import com.mindovercnc.repository.TaskStatusRepository
-import com.mindovercnc.repository.handleMessage
+import ro.dragossusi.data.common.api.CncMessagesRepository
+import ro.dragossusi.data.common.api.MotionStatusRepository
+import ro.dragossusi.data.common.api.TaskStatusRepository
+import ro.dragossusi.data.common.api.handleMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren

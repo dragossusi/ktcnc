@@ -1,6 +1,6 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.linuxcnc.CncStatusRepository
+import ro.dragossusi.data.linuxcnc.api.CncStatusRepository
 import ro.dragossusi.model.AxisPosition
 import ro.dragossusi.model.PositionModel
 import kotlinx.coroutines.flow.*

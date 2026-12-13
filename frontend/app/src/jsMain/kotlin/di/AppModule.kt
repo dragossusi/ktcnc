@@ -3,7 +3,7 @@ package di
 import StatusWatcher
 import androidx.compose.runtime.Composable
 import com.mindovercnc.data.linuxcnc.remote.di.LinuxcncRemoteDataModule
-import com.mindovercnc.dispatchers.DispatchersModule
+import ro.dragossusi.dispatcher.DispatchersModule
 import com.mindovercnc.linuxcnc.di.*
 import com.mindovercnc.linuxcnc.tools.remote.di.ToolsRemoteModule
 import kotlinx.datetime.Clock

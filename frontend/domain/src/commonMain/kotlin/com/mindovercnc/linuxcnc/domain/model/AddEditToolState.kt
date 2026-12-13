@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.domain.model
 
 import androidx.compose.runtime.mutableStateOf
-import com.mindovercnc.linuxcnc.tools.model.ToolType
+import ro.dragossusi.data.lathetools.api.model.ToolType
 import ro.dragossusi.model.AllowedSpindleDirection
 
 class AddEditToolState(

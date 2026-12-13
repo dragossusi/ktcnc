@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.linuxcnc.settings.model.DoubleKey
-import com.mindovercnc.linuxcnc.settings.SettingsRepository
+import ro.dragossusi.data.settings.api.model.DoubleKey
+import ro.dragossusi.data.settings.api.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 
 class TaperUseCase(

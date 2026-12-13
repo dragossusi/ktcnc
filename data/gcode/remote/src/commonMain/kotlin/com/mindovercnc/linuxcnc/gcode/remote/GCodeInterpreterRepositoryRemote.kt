@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.gcode.remote
 
-import com.mindovercnc.linuxcnc.gcode.GCodeInterpreterRepository
-import com.mindovercnc.linuxcnc.reader.gcode.GCodeCommand
+import ro.dragossusi.data.gcode.api.GCodeInterpreterRepository
+import ro.dragossusi.reader.gcode.GCodeCommand
 import mu.KotlinLogging
 import okio.Path
 

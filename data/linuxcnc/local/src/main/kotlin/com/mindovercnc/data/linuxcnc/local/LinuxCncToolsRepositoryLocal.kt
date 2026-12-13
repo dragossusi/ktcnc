@@ -1,10 +1,10 @@
 package com.mindovercnc.data.linuxcnc.local
 
-import com.mindovercnc.data.linuxcnc.LinuxCncToolsRepository
-import com.mindovercnc.data.linuxcnc.ToolFilePath
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
-import com.mindovercnc.data.linuxcnc.model.LinuxCncTool
+import ro.dragossusi.data.linuxcnc.api.LinuxCncToolsRepository
+import ro.dragossusi.data.linuxcnc.api.ToolFilePath
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
+import ro.dragossusi.data.linuxcnc.api.model.LinuxCncTool
 import ro.dragossusi.model.TipOrientation
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch

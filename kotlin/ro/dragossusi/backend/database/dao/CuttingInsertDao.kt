@@ -1,5 +1,7 @@
+package ro.dragossusi.backend.database.dao
+
 import androidx.room.*
-import com.mindovercnc.database.entity.CuttingInsertEntity
+import ro.dragossusi.backend.database.entity.CuttingInsertEntity
 
 @Dao
 abstract class CuttingInsertDao {

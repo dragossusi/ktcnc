@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.tools.remote
 
-import com.mindovercnc.linuxcnc.tools.ToolHolderRepository
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.ToolHolderRepository
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
 import mu.KotlinLogging
 
 /** Implementation for [ToolHolderRepository]. */

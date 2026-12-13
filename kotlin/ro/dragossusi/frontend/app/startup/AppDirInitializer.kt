@@ -1,7 +1,7 @@
 package startup
 
 import Files
-import initializer.InitializerStep
+import ro.dragossusi.initializer.InitializerStep
 import mu.KotlinLogging
 import okio.FileSystem
 

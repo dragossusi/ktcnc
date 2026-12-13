@@ -1,10 +1,10 @@
 package com.mindovercnc.data.linuxcnc.local
 
-import com.mindovercnc.data.linuxcnc.VarFilePath
-import com.mindovercnc.data.linuxcnc.VarFileRepository
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
-import com.mindovercnc.data.linuxcnc.model.ParametersState
+import ro.dragossusi.data.linuxcnc.api.VarFilePath
+import ro.dragossusi.data.linuxcnc.api.VarFileRepository
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
+import ro.dragossusi.data.linuxcnc.api.model.ParametersState
 import kotlinx.coroutines.flow.*
 import okio.FileSystem
 import ro.dragossusi.proto.linuxcnc.status.Position

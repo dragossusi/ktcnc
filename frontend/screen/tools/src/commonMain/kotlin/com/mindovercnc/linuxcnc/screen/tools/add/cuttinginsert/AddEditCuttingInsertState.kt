@@ -1,6 +1,6 @@
 package com.mindovercnc.linuxcnc.screen.tools.add.cuttinginsert
 
-import com.mindovercnc.linuxcnc.tools.model.MadeOf
+import ro.dragossusi.data.lathetools.api.model.MadeOf
 import ro.dragossusi.model.*
 
 data class AddEditCuttingInsertState(

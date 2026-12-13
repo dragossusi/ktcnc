@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mindovercnc.linuxcnc.tools.model.ToolHolderType
+import ro.dragossusi.data.lathetools.api.model.ToolHolderType
 import ktcnc.frontend.screen.tools.generated.resources.*
 import ktcnc.frontend.screen.tools.generated.resources.Res
 import ktcnc.frontend.screen.tools.generated.resources.multifix_boring

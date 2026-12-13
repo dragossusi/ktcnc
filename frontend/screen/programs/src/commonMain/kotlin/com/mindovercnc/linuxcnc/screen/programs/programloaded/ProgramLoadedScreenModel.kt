@@ -3,8 +3,8 @@ package com.mindovercnc.linuxcnc.screen.programs.programloaded
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import com.arkivanov.decompose.ComponentContext
-import com.mindovercnc.data.linuxcnc.IniFileRepository
-import com.mindovercnc.dispatchers.IoDispatcher
+import ro.dragossusi.data.linuxcnc.api.IniFileRepository
+import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.editor.impl.EditorLoaderImpl
 import com.mindovercnc.linuxcnc.actor.PathActor
 import com.mindovercnc.linuxcnc.actor.ProgramData

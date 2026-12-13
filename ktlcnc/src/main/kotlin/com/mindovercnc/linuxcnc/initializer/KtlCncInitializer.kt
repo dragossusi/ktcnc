@@ -1,6 +1,6 @@
 package com.mindovercnc.linuxcnc.initializer
 
-import initializer.InitializerStep
+import ro.dragossusi.initializer.InitializerStep
 import mu.KotlinLogging
 import okio.Path
 

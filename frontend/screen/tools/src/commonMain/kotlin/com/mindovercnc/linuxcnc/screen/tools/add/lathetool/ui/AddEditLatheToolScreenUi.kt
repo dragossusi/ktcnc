@@ -23,8 +23,8 @@ import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.OrientationA
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.SpindleDirection
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.ToolTypeView
 import com.mindovercnc.linuxcnc.screen.tools.root.ToolsRootComponent
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.ToolType
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.ToolType
 import androidx.compose.material3.VerticalDivider
 import ro.dragossusi.model.SpindleDirection
 import ro.dragossusi.model.TipOrientation

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mindovercnc.linuxcnc.widgets.DropDownClosedItem
 import com.mindovercnc.linuxcnc.widgets.DropDownView
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.LatheTool
 
 @Composable
 fun DropDownTools(

@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.domain
 
 import clipboard.Clipboard
-import com.mindovercnc.data.linuxcnc.FileSystemRepository
+import ro.dragossusi.data.linuxcnc.api.FileSystemRepository
 import components.filesystem.FileSystemData
 import components.filesystem.FileSystemItemData
 import ro.dragossusi.ktcnc.rpc.FileResponse

@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.domain.editor
 
 import ro.dragossusi.editor.EditorTheme
-import com.mindovercnc.repository.EditorThemeRepository
+import ro.dragossusi.data.common.api.EditorThemeRepository
 import editor.theme.DefaultEditorTheme
 
 class EditorThemeUseCase(private val editorThemeRepository: EditorThemeRepository) {

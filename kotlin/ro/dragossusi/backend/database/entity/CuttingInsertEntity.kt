@@ -1,7 +1,9 @@
+package ro.dragossusi.backend.database.entity
+
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.mindovercnc.linuxcnc.tools.model.MadeOf
+import ro.dragossusi.data.lathetools.api.model.MadeOf
 
 @Entity(tableName = "cutting_insert")
 data class CuttingInsertEntity(

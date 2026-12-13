@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.tools.remote
 
-import com.mindovercnc.linuxcnc.tools.LatheToolRepository
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
+import ro.dragossusi.data.lathetools.api.LatheToolRepository
+import ro.dragossusi.data.lathetools.api.model.LatheTool
 import mu.KotlinLogging
 
 /** Implementation for [LatheToolRepository]. */

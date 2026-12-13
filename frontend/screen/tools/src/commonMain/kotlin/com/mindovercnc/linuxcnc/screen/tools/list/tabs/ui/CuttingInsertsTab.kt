@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import ro.dragossusi.format.toFixedDigitsString
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.cuttinginsert.CuttingInsertState
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.data.CuttingInsertsColumns
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
 import androidx.compose.material3.VerticalDivider
 import scroll.VerticalScrollbar
 import scroll.draggableScroll

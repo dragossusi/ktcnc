@@ -4,9 +4,9 @@ import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.domain.tools.LatheToolUseCase
 import com.mindovercnc.linuxcnc.domain.tools.ToolHolderUseCase
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
-import com.mindovercnc.linuxcnc.tools.model.ToolHolderType
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.ToolHolderType
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mu.KotlinLogging

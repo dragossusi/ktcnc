@@ -1,15 +1,17 @@
-import com.mindovercnc.database.KtcncDatabase
-import com.mindovercnc.database.MaterialCategory
-import com.mindovercnc.database.entity.CuttingInsertEntity
-import com.mindovercnc.database.entity.LatheToolEntity
-import com.mindovercnc.database.entity.ToolHolderEntity
-import com.mindovercnc.database.entity.WorkpieceMaterialEntity
-import com.mindovercnc.linuxcnc.tools.model.MadeOf
-import com.mindovercnc.linuxcnc.tools.model.ToolHolderType
-import com.mindovercnc.linuxcnc.tools.model.ToolType
+package ro.dragossusi.backend.database.initializer
+
+import ro.dragossusi.backend.database.KtcncDatabase
+import ro.dragossusi.backend.database.MaterialCategory
+import ro.dragossusi.backend.database.entity.CuttingInsertEntity
+import ro.dragossusi.backend.database.entity.LatheToolEntity
+import ro.dragossusi.backend.database.entity.ToolHolderEntity
+import ro.dragossusi.backend.database.entity.WorkpieceMaterialEntity
+import ro.dragossusi.data.lathetools.api.model.MadeOf
+import ro.dragossusi.data.lathetools.api.model.ToolHolderType
+import ro.dragossusi.data.lathetools.api.model.ToolType
 import ro.dragossusi.model.SpindleDirection
 import ro.dragossusi.model.TipOrientation
-import initializer.InitializerStep
+import ro.dragossusi.initializer.InitializerStep
 import kotlin.random.Random
 
 internal class DummyToolsInitializer(private val database: KtcncDatabase, private val count: Int) :

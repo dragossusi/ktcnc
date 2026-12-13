@@ -5,7 +5,7 @@ import com.mindovercnc.linuxcnc.domain.tools.ToolHolderUseCase
 import com.mindovercnc.linuxcnc.domain.tools.ToolsUseCase
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
 import com.mindovercnc.linuxcnc.screen.tools.list.ui.ToolHolderDeleteModel
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update

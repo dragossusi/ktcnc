@@ -20,7 +20,7 @@ import com.mindovercnc.linuxcnc.screen.status.root.StatusRootComponent
 import com.mindovercnc.linuxcnc.screen.status.root.StatusRootScreenModel
 import com.mindovercnc.linuxcnc.screen.tools.root.ToolsRootComponent
 import com.mindovercnc.linuxcnc.screen.tools.root.ToolsRootScreenModel
-import com.mindovercnc.repository.IoStatusRepository
+import ro.dragossusi.data.common.api.IoStatusRepository
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach

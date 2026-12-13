@@ -1,9 +1,9 @@
 package com.mindovercnc.data.lathehal.remote
 
-import com.mindovercnc.data.lathehal.HalRepository
-import com.mindovercnc.data.lathehal.model.JoystickPosition
-import com.mindovercnc.data.lathehal.model.JoystickStatus
-import com.mindovercnc.data.lathehal.model.SpindleSwitchStatus
+import ro.dragossusi.data.lathehal.api.HalRepository
+import ro.dragossusi.data.lathehal.api.model.JoystickPosition
+import ro.dragossusi.data.lathehal.api.model.JoystickStatus
+import ro.dragossusi.data.lathehal.api.model.SpindleSwitchStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import mu.KotlinLogging

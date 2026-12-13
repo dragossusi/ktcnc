@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.screen.tools.list.tabs.toolholder
 
 import com.mindovercnc.linuxcnc.screen.tools.list.ui.ToolHolderDeleteModel
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
 
 data class HoldersToolsState(
     val currentTool: Int = 0,

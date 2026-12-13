@@ -2,9 +2,9 @@ package com.mindovercnc.linuxcnc.screen.tools.add.lathetool
 
 import com.mindovercnc.linuxcnc.screen.AppScreenComponent
 import com.mindovercnc.linuxcnc.screen.tools.add.AddEditItemComponent
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.ToolType
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.ToolType
 import ro.dragossusi.model.SpindleDirection
 import ro.dragossusi.model.TipOrientation
 

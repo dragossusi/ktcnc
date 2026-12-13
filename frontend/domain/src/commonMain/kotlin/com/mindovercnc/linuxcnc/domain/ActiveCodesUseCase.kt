@@ -1,6 +1,6 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.linuxcnc.CncStatusRepository
+import ro.dragossusi.data.linuxcnc.api.CncStatusRepository
 import com.mindovercnc.linuxcnc.domain.model.ActiveCode
 import ro.dragossusi.format.stripZeros
 import kotlinx.coroutines.flow.Flow

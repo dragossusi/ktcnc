@@ -1,9 +1,9 @@
 package com.mindovercnc.linuxcnc.domain
 
-import com.mindovercnc.data.linuxcnc.CncStatusRepository
-import com.mindovercnc.linuxcnc.settings.model.BooleanKey
-import com.mindovercnc.linuxcnc.settings.model.DoubleKey
-import com.mindovercnc.linuxcnc.settings.SettingsRepository
+import ro.dragossusi.data.linuxcnc.api.CncStatusRepository
+import ro.dragossusi.data.settings.api.model.BooleanKey
+import ro.dragossusi.data.settings.api.model.DoubleKey
+import ro.dragossusi.data.settings.api.SettingsRepository
 import ro.dragossusi.model.FeedUiModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

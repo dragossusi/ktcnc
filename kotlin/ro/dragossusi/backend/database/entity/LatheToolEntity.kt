@@ -1,8 +1,10 @@
+package ro.dragossusi.backend.database.entity
+
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-import com.mindovercnc.linuxcnc.tools.model.ToolType
+import ro.dragossusi.data.lathetools.api.model.ToolType
 import ro.dragossusi.model.SpindleDirection
 
 @Entity(

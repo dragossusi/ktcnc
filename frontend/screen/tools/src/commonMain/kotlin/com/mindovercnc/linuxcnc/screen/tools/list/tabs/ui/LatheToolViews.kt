@@ -18,9 +18,9 @@ import androidx.compose.ui.unit.dp
 import ro.dragossusi.format.stripZeros
 import ro.dragossusi.format.toFixedDigitsString
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.DirectionItem
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.MadeOf
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.MadeOf
 import com.mindovercnc.linuxcnc.widgets.SettingStatusRow
 
 private val iconModifier =

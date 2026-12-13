@@ -1,9 +1,9 @@
 package startup
 
 import StatusWatcher
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
-import initializer.InitializerStep
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
+import ro.dragossusi.initializer.InitializerStep
 import mu.KotlinLogging
 
 class StatusWatchInitializer(

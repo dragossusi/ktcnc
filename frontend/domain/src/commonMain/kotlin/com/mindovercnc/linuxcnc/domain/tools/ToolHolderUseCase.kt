@@ -1,10 +1,10 @@
 package com.mindovercnc.linuxcnc.domain.tools
 
-import com.mindovercnc.linuxcnc.tools.LatheToolRepository
-import com.mindovercnc.linuxcnc.tools.ToolHolderRepository
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
-import com.mindovercnc.linuxcnc.tools.model.ToolHolderType
+import ro.dragossusi.data.lathetools.api.LatheToolRepository
+import ro.dragossusi.data.lathetools.api.ToolHolderRepository
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.ToolHolderType
 import ro.dragossusi.model.TipOrientation
 
 class ToolHolderUseCase

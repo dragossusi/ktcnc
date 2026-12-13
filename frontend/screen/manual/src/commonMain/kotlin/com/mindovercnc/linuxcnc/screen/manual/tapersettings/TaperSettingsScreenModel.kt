@@ -2,8 +2,8 @@ package com.mindovercnc.linuxcnc.screen.manual.tapersettings
 
 import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
-import com.mindovercnc.linuxcnc.settings.SettingsRepository
-import com.mindovercnc.linuxcnc.settings.model.DoubleKey
+import ro.dragossusi.data.settings.api.SettingsRepository
+import ro.dragossusi.data.settings.api.model.DoubleKey
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update

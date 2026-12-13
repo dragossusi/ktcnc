@@ -1,3 +1,5 @@
+package ro.dragossusi.backend.database
+
 enum class MaterialCategory(val material: String) {
     P("Steel"),
     M("Stainless Steel"),

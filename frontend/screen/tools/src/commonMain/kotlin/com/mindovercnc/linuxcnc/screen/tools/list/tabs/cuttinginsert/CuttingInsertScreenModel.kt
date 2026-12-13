@@ -4,7 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.domain.tools.CuttingInsertUseCase
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
 import com.mindovercnc.linuxcnc.screen.tools.list.ui.CuttingInsertDeleteModel
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.kodein.di.DI

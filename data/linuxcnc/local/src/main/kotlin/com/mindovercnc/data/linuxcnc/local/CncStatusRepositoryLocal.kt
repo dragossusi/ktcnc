@@ -1,8 +1,8 @@
 package com.mindovercnc.data.linuxcnc.local
 
-import com.mindovercnc.data.linuxcnc.CncStatusRepository
-import com.mindovercnc.dispatchers.IoDispatcher
-import com.mindovercnc.dispatchers.createScope
+import ro.dragossusi.data.linuxcnc.api.CncStatusRepository
+import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.dispatcher.createScope
 import com.mindovercnc.linuxcnc.StatusReader
 import com.mindovercnc.linuxcnc.parsing.CncStatusFactory
 import kotlinx.coroutines.flow.SharingStarted

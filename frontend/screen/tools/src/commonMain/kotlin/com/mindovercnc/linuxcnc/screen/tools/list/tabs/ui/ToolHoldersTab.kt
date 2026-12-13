@@ -26,7 +26,7 @@ import ro.dragossusi.format.toFixedDigitsString
 import com.mindovercnc.linuxcnc.listitem.LabelWithValue
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.data.ToolHolderColumn
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.toolholder.HoldersToolsState
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
 import kotlinx.coroutines.CoroutineScope
 import scroll.VerticalScrollbar
 import scroll.draggableScroll

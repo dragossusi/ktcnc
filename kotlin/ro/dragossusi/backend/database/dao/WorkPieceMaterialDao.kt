@@ -1,8 +1,10 @@
+package ro.dragossusi.backend.database.dao
+
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
-import com.mindovercnc.database.entity.WorkpieceMaterialEntity
+import ro.dragossusi.backend.database.entity.WorkpieceMaterialEntity
 
 @Dao
 abstract class WorkPieceMaterialDao {

@@ -15,9 +15,9 @@ import com.mindovercnc.linuxcnc.screen.tools.list.ToolsListComponent
 import com.mindovercnc.linuxcnc.screen.tools.list.ToolsListScreenModel
 import com.mindovercnc.linuxcnc.screen.tools.root.ToolsRootComponent.Config
 import com.mindovercnc.linuxcnc.screen.tools.root.child.ToolsChild
-import com.mindovercnc.linuxcnc.tools.model.CuttingInsert
-import com.mindovercnc.linuxcnc.tools.model.LatheTool
-import com.mindovercnc.linuxcnc.tools.model.ToolHolder
+import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.LatheTool
+import ro.dragossusi.data.lathetools.api.model.ToolHolder
 import ro.dragossusi.model.FeedsAndSpeeds
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton
