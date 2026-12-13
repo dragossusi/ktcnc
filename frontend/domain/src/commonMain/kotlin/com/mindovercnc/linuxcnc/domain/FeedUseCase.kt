@@ -17,10 +17,10 @@ class FeedUseCase(
 ) {
 
     private val feedOverride = statusRepository.cncStatusFlow
-        .map { it.motion_status!!.trajectory_status!!.scale }
+        .map { it.motionStatus.trajectoryStatus.feedScale }
         .distinctUntilChanged()
     private val setFeedRate = statusRepository.cncStatusFlow
-        .map { it.task_status!!.setFeedRate }
+        .map { it.taskStatus.setFeedRate }
         .distinctUntilChanged()
 
     //TODO: check if this is correct when feeding in mm/min

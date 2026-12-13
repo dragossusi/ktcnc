@@ -15,10 +15,6 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-expect fun FileSystemItemView(item: FileSystemItemData, modifier: Modifier = Modifier)
-
-
-@Composable
 internal fun FileImage(item: FileSystemItemData) {
     val resourcePath = remember(item.isDirectory) {
         when {

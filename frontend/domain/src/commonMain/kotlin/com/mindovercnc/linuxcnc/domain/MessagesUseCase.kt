@@ -40,8 +40,8 @@ class MessagesUseCase(
 
     private fun MessageType.toMessageLevel() =
         when (this) {
-            MessageType.NML_Error,
-            MessageType.Operator_Error -> {
+            MessageType.MESSAGE_TYPE_NML_ERROR,
+            MessageType.MESSAGE_TYPE_OPERATOR_ERROR -> {
                 Message.Level.ERROR
             }
 

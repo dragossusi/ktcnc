@@ -6,7 +6,7 @@ import ro.dragossusi.data.linuxcnc.api.model.G53AxisLimits
 import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.dispatcher.createScope
 import com.mindovercnc.linuxcnc.domain.model.VirtualLimits
-import ro.dragossusi.formattoFixedDigits
+import ro.dragossusi.format.toFixedDigits
 import ro.dragossusi.data.settings.api.SettingsRepository
 import ro.dragossusi.data.settings.api.model.BooleanKey
 import ro.dragossusi.data.settings.api.model.DoubleKey

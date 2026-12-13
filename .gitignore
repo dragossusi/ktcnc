@@ -28,3 +28,5 @@ bazel-out
 bazel-testlogs
 MODULE.bazel.lock
 user.bazelrc
+**/bazelResources/
+.bazelbsp/

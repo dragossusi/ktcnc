@@ -16,9 +16,9 @@ import okio.Path
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-actual fun FileNameHeader(
+fun FileNameHeader(
     file: Path,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     TooltipArea(
         modifier = modifier,

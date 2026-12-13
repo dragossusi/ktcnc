@@ -1,15 +1,15 @@
 package ro.dragossusi.frontend.app.di
 
-import AppConfig
-import Communication
 import com.mindovercnc.linuxcnc.initializer.KtlCncInitializer
-import ro.dragossusi.initializer.Initializer
-import ro.dragossusi.initializer.SimpleInitializer
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton
 import org.kodein.di.instance
-import startup.AppDirInitializer
-import startup.StatusWatchInitializer
+import ro.dragossusi.frontend.app.config.AppConfig
+import ro.dragossusi.frontend.app.config.Communication
+import ro.dragossusi.frontend.app.startup.AppDirInitializer
+import ro.dragossusi.frontend.app.startup.StatusWatchInitializer
+import ro.dragossusi.initializer.Initializer
+import ro.dragossusi.initializer.SimpleInitializer
 
 fun initializerModule(appConfig: AppConfig) = DI.Module("initializer") {
     bindSingleton { AppDirInitializer(instance()) }

@@ -19,7 +19,7 @@ import okio.Path.Companion.toOkioPath
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-internal actual fun Modifier.programFileDropTarget(onFileDropped: (Path) -> Unit): Modifier {
+internal fun Modifier.programFileDropTarget(onFileDropped: (Path) -> Unit): Modifier {
     var isDragging by remember { mutableStateOf(false) }
     return then(
             if (isDragging) Modifier.border(width = 1.dp, color = MaterialTheme.colorScheme.primary)

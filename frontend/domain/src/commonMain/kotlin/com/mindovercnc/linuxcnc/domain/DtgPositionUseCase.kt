@@ -9,6 +9,6 @@ import ro.dragossusi.proto.linuxcnc.status.Position
 class DtgPositionUseCase(private val motionStatusRepository: MotionStatusRepository) {
     val dtgPositionFlow: Flow<Position>
         get() = motionStatusRepository.motionStatusFlow
-            .map { it.trajectory_status!!.dtg!! }
+            .map { it.trajectoryStatus.dtg!! }
             .distinctUntilChanged()
 }

@@ -129,14 +129,14 @@ class ManualTurningUseCase(
             val cmd = it + settingsRepository.getSpindleStartParameters()
 
             //            if (!statusRepository.cncStatusFlow.first().isInMdiMode) {
-            //                commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+            //                commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
             //            }
-            commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+            commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
             val result = commandRepository.executeMdiCommand(cmd)
             LOG.debug { "MDI spindle command is: $result" }
             halRepository.setSpindleStarted(true)
             delay(200L) // delay a bit switching to manual
-            commandRepository.setTaskMode(TaskMode.TaskModeManual)
+            commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
         }
     }
 
@@ -260,7 +260,7 @@ class ManualTurningUseCase(
         if (stopFeeding()) {
             delay(100L)
         }
-        commandRepository.setTaskMode(TaskMode.TaskModeManual)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
         val jogVelocity = motionStatusRepository.motionStatusFlow.map { it.jogVelocity!! }.first()
         val jogDirection =
             when (feedDirection) {
@@ -268,28 +268,28 @@ class ManualTurningUseCase(
                 Direction.Negative -> jogVelocity * -1
             }
         LOG.debug { "Jog $axis with velocity: $jogDirection" }
-        commandRepository.jogContinuous(JogMode.JOG_AXIS, axis.index, jogDirection)
+        commandRepository.jogContinuous(JogMode.JOG_MODE_AXIS, axis.index, jogDirection)
         joggedAxis = axis
         joystickFunction = JoystickFunction.Jogging
     }
 
     private fun stopJogging(axis: Axis) {
         if (joystickFunction == JoystickFunction.Jogging) {
-            commandRepository.setTaskMode(TaskMode.TaskModeManual)
-            commandRepository.jogStop(JogMode.JOG_AXIS, axis.index)
+            commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
+            commandRepository.jogStop(JogMode.JOG_MODE_AXIS, axis.index)
             joystickFunction = JoystickFunction.None
             LOG.debug { "Stop jogging" }
         }
     }
 
     private fun executeMdi(command: String) {
-        commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
         commandRepository.executeMdiCommand(command)
     }
 
     private val setFeedRate =
         cncStatusRepository.cncStatusFlow
-            .map { it.task_status!!.setFeedRate }
+            .map { it.taskStatus.setFeedRate }
             .distinctUntilChanged()
 
     private fun SettingsRepository.getSpindleStartParameters(): String {

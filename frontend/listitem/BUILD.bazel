@@ -1,0 +1,13 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+
+kt_jvm_library(
+    name = "listitem",
+    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    plugins = ["//third_party/kotlin/compose:compose_plugin"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//frontend/numpad",
+        "//frontend/widgets",
+        "//third_party/kotlin/compose:compose_desktop",
+    ],
+)

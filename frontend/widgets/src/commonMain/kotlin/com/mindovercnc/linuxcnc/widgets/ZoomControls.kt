@@ -18,7 +18,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.unit.dp
-import ro.dragossusi.formatformatMaxDecimals
+import ro.dragossusi.format.formatMaxDecimals
 
 private val iconButtonModifier = Modifier.size(48.dp)
 

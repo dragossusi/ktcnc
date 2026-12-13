@@ -37,7 +37,7 @@ class SimpleCyclesUseCase(
             .onEach {
                 if (isCycleRunning()) {
                     commandRepository.taskAbort()
-                    commandRepository.setTaskMode(TaskMode.TaskModeManual)
+                    commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
                 } else {
                     _simpleCycleParameters.value = null
                 }
@@ -49,7 +49,7 @@ class SimpleCyclesUseCase(
             .filter { it }
             .filter { _simpleCycleParameters.value != null && subroutineToCall.value.isNotEmpty() }
             .onEach {
-                commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+                commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
                 commandRepository.executeMdiCommand(subroutineToCall.value)
             }
             .launchIn(scope)
@@ -181,6 +181,6 @@ class SimpleCyclesUseCase(
 
     private suspend fun isCycleRunning() =
         taskStatusRepository.taskStatusFlow
-            .map { it.taskMode == TaskMode.TaskModeMDI } // TODO: check also the interpreter state
+            .map { it.taskMode == TaskMode.TASK_MODE_MDI } // TODO: check also the interpreter state
             .first()
 }

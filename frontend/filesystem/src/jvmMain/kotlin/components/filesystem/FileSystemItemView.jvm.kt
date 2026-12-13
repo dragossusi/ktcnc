@@ -28,7 +28,7 @@ import kotlin.time.toJavaInstant
 
 @OptIn(ExperimentalTime::class)
 @Composable
-actual fun FileSystemItemView(item: FileSystemItemData, modifier: Modifier) {
+fun FileSystemItemView(item: FileSystemItemData, modifier: Modifier = Modifier) {
     ContextMenuArea(
         items = {
             listOf(ContextMenuItem("Copy", item.onCopy))

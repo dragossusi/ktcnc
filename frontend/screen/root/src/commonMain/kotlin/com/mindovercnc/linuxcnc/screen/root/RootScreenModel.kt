@@ -71,7 +71,7 @@ class RootScreenModel(
             .launchIn(coroutineScope)
 
         ioStatusRepository.ioStatusFlow
-            .map { it.tool_status!!.tool_in_spindle }
+            .map { it.toolStatus.toolInSpindle }
             .onEach { tool -> mutableState.update { it.copy(currentTool = tool) } }
             .launchIn(coroutineScope)
     }

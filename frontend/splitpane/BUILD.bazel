@@ -1,0 +1,11 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+
+kt_jvm_library(
+    name = "splitpane",
+    srcs = glob(["src/jvmMain/kotlin/**/*.kt"]),
+    plugins = ["//third_party/kotlin/compose:compose_plugin"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//third_party/kotlin/compose:compose_desktop",
+    ],
+)

@@ -1,6 +1,5 @@
-// Copyright 2000-2021 JetBrains s.r.o. and contributors. Use of this source code is governed by the
-// Apache 2.0 license that can be found in the LICENSE file.
 @file:Suppress("FunctionName")
+
 package ro.dragossusi.frontend.app
 
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,12 +14,14 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import di.withAppDi
 import mu.KotlinLogging
 import okio.FileSystem
-import startup.StartupWindow
-import startup.args.ArgProcessor
-import startup.args.StartupArgs
+import ro.dragossusi.frontend.app.config.AppConfig
+import ro.dragossusi.frontend.app.config.Communication
+import ro.dragossusi.frontend.app.di.withAppDi
+import ro.dragossusi.frontend.app.startup.StartupWindow
+import ro.dragossusi.startup.args.ArgProcessor
+import ro.dragossusi.startup.args.StartupArgs
 
 fun main(args: Array<String>) {
     val logger = KotlinLogging.logger("Main")

@@ -1,0 +1,20 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+
+kt_jvm_library(
+    name = "editor",
+    srcs = glob(
+        ["src/commonMain/kotlin/**/*.kt"],
+        exclude = ["src/commonMain/kotlin/editor/FileNameHeader.kt"],
+    ) + ["src/jvmMain/kotlin/editor/FileNameHeader.jvm.kt"],
+    plugins = ["//third_party/kotlin/compose:compose_plugin"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//frontend/scroll",
+        "//kotlin/ro/dragossusi/editor",
+        "//third_party/kotlin/compose:compose_desktop",
+        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_kodein_di_kodein_di_framework_compose_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
+    ],
+)

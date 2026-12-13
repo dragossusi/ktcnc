@@ -9,7 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import editor.LocalEditorTheme
 import editor.theme.DefaultEditorTheme
 import mu.KotlinLogging
-import startup.args.DarkMode
+import ro.dragossusi.startup.args.DarkMode
 
 private val LightThemeColors =
     lightColorScheme(

@@ -1,3 +1,5 @@
+package ro.dragossusi.frontend.app
+
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -7,13 +9,15 @@ import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
 import app.AppModePicker
 import app.RemoteHostPicker
-import startup.args.StartupArgs
+import ro.dragossusi.frontend.app.config.Communication
+import ro.dragossusi.startup.args.StartupArgs
 import themes.AppTheme
 
 @Composable
 fun ApplicationScope.CommunicationPickerWindow(
     startupArgs: StartupArgs,
-    modifier: Modifier = Modifier, onCommunication: (Communication) -> Unit,
+    modifier: Modifier = Modifier,
+    onCommunication: (Communication) -> Unit,
 ) {
     Window(
         onCloseRequest = this::exitApplication,

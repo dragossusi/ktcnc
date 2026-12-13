@@ -1,0 +1,12 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+
+kt_jvm_library(
+    name = "breadcrumb",
+    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    plugins = ["//third_party/kotlin/compose:compose_plugin"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//frontend/scroll",
+        "//third_party/kotlin/compose:compose_desktop",
+    ],
+)

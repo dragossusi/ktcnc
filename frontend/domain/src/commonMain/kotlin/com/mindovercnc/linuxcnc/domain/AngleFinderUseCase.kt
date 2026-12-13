@@ -169,17 +169,17 @@ class AngleFinderUseCase(
     }
 
     private fun executeMdi(command: String) {
-        commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
         LOG.debug { "---Execute MDI: $command" }
         commandRepository.executeMdiCommand(command)
-        commandRepository.setTaskMode(TaskMode.TaskModeManual)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
     }
 
     private suspend fun handleBackToNeutral() {
         messagesRepository.popMessage(CncStateMessage.JoystickDisabledOnXAxis)
         messagesRepository.popMessage(CncStateMessage.JoystickDisabledOnZAxis)
         commandRepository.taskAbort()
-        commandRepository.setTaskMode(TaskMode.TaskModeManual)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
     }
 
     fun endProcedure() {

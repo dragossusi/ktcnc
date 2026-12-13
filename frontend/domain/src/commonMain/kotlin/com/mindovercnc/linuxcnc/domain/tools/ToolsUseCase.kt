@@ -60,8 +60,8 @@ class ToolsUseCase(
 
     suspend fun loadTool(toolNo: Int) {
         val initialTaskMode =
-            statusRepository.cncStatusFlow.map { it.task_status!!.taskMode }.first()
-        commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+            statusRepository.cncStatusFlow.map { it.taskStatus.taskMode }.first()
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
         commandRepository.executeMdiCommand("M61 Q$toolNo G43")
         delay(200)
         commandRepository.setTaskMode(initialTaskMode)
@@ -89,9 +89,9 @@ class ToolsUseCase(
 
     private suspend fun toolTouchOff(axisWithValue: String) {
         val initialTaskMode =
-            statusRepository.cncStatusFlow.map { it.task_status!!.taskMode }.first()
+            statusRepository.cncStatusFlow.map { it.taskStatus.taskMode }.first()
         val currentTool = ioStatusRepository.ioStatusFlow.map { it.currentToolNo }.first()
-        commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
         commandRepository.executeMdiCommand("G10 L10 P$currentTool $axisWithValue")
         // TODO: make this based on status channel
         delay(200)

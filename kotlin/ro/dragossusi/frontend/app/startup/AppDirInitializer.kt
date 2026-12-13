@@ -1,9 +1,9 @@
-package startup
+package ro.dragossusi.frontend.app.startup
 
-import Files
-import ro.dragossusi.initializer.InitializerStep
 import mu.KotlinLogging
 import okio.FileSystem
+import ro.dragossusi.frontend.app.Files
+import ro.dragossusi.initializer.InitializerStep
 
 class AppDirInitializer(
     private val fileSystem: FileSystem

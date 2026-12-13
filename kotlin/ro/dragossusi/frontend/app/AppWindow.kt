@@ -1,3 +1,5 @@
+package ro.dragossusi.frontend.app
+
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
@@ -12,6 +14,7 @@ import androidx.compose.ui.window.rememberWindowState
 import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.screen.root.createRootComponent
 import com.mindovercnc.linuxcnc.screen.root.ui.RootUi
+import ro.dragossusi.frontend.app.config.AppConfig
 import themes.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,4 +48,3 @@ fun ApplicationScope.AppWindow(
         }
     }
 }
-

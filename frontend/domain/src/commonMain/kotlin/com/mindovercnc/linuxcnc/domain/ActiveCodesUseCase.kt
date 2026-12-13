@@ -11,23 +11,25 @@ class ActiveCodesUseCase(
 ) {
     fun getActiveCodes(): Flow<List<ActiveCode>> {
         return statusRepository.cncStatusFlow
-            .map { it.task_status!!.activeCodes!! }
+            .map { it.taskStatus.activeCodes }
             .map { activeCodes ->
                 val result = mutableListOf<ActiveCode>()
                 result.addAll(
-                    activeCodes.g_codes.sorted().map {
+                    activeCodes.gCodesList.sorted().map {
+                        val code = it / 10f
                         ActiveCode(
-                            value = it,
-                            stringRepresentation = "G${it.stripZeros()}",
+                            value = code,
+                            stringRepresentation = "G${code.stripZeros()}",
                             type = ActiveCode.Type.GCode
                         )
                     }
                 )
                 result.addAll(
-                    activeCodes.m_codes.sorted().map {
+                    activeCodes.mCodesList.sorted().map {
+                        val code = it.toFloat()
                         ActiveCode(
-                            value = it,
-                            stringRepresentation = "M${it.stripZeros()}",
+                            value = code,
+                            stringRepresentation = "M${code.stripZeros()}",
                             type = ActiveCode.Type.MCode
                         )
                     }

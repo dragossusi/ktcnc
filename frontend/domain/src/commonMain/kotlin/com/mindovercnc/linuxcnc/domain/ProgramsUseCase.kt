@@ -27,17 +27,17 @@ class ProgramsUseCase(
 
     fun loadProgram(file: Path) {
         println("Loading program file: $file")
-        //        commandRepository.setTaskMode(TaskMode.TaskModeAuto)
+        //        commandRepository.setTaskMode(TaskMode.TASK_MODE_AUTO)
         commandRepository.loadProgramFile(file.toString())
     }
 
     fun runProgram() {
-        commandRepository.setTaskMode(TaskMode.TaskModeAuto)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_AUTO)
         commandRepository.runProgram()
     }
 
     fun stopProgram() {
-        commandRepository.setTaskMode(TaskMode.TaskModeManual)
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
         commandRepository.stopProgram()
     }
 }

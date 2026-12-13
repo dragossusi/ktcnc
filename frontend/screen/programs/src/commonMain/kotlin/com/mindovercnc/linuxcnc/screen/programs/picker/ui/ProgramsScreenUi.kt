@@ -70,5 +70,3 @@ fun ProgramsScreenUi(
     }
 }
 
-@Composable
-internal expect fun Modifier.programFileDropTarget(onFileDropped: (Path) -> Unit): Modifier

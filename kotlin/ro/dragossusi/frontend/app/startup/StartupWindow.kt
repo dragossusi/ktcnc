@@ -1,6 +1,5 @@
-package startup
+package ro.dragossusi.frontend.app.startup
 
-import AppConfig
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,6 +7,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberWindowState
+import ro.dragossusi.frontend.app.config.AppConfig
 import themes.AppTheme
 
 @Composable

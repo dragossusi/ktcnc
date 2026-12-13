@@ -1,10 +1,10 @@
-package startup
+package ro.dragossusi.frontend.app.startup
 
 import StatusWatcher
+import mu.KotlinLogging
 import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.dispatcher.createScope
 import ro.dragossusi.initializer.InitializerStep
-import mu.KotlinLogging
 
 class StatusWatchInitializer(
     private val statusWatcher: StatusWatcher,

@@ -25,7 +25,7 @@ class OffsetsUseCase(
     }
 
     val currentWcs = statusRepository.cncStatusFlow
-        .map { it.task_status!!.g5xIndex }
+        .map { it.taskStatus.g5XIndex }
         .map { getStringRepresentation(it) }
 
     val currentOffset = combine(
@@ -48,8 +48,8 @@ class OffsetsUseCase(
     }
 
     private suspend fun executeMdiCommand(cmd: String) {
-        val initialTaskMode = statusRepository.cncStatusFlow.map { it.task_status!!.taskMode }.first()
-        commandRepository.setTaskMode(TaskMode.TaskModeMDI)
+        val initialTaskMode = statusRepository.cncStatusFlow.map { it.taskStatus.taskMode }.first()
+        commandRepository.setTaskMode(TaskMode.TASK_MODE_MDI)
         commandRepository.executeMdiCommand(cmd)
         commandRepository.setTaskMode(initialTaskMode)
         commandRepository.setTeleopEnable(true)

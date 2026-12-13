@@ -2,7 +2,7 @@ package com.mindovercnc.linuxcnc.domain
 
 import ro.dragossusi.data.linuxcnc.api.model.G53AxisLimits
 import ro.dragossusi.format.stripZeros
-import ro.dragossusi.formattoRadians
+import ro.dragossusi.format.toRadians
 import ro.dragossusi.model.Axis
 import ro.dragossusi.model.Direction
 import ro.dragossusi.model.codegen.CodegenPoint

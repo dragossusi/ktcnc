@@ -17,7 +17,7 @@ class HandWheelsUseCase(
     @OptIn(FlowPreview::class)
     val handWheelsUiModel =
         combine(
-            taskStatusRepository.taskStatusFlow.map { it.taskMode == TaskMode.TaskModeManual },
+            taskStatusRepository.taskStatusFlow.map { it.taskMode == TaskMode.TASK_MODE_MANUAL },
             halRepository.jogIncrementValue().debounce(200L)
         ) { isManualMode, jogIncrement ->
             HandWheelsUiModel(isManualMode, jogIncrement)

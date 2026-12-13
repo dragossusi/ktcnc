@@ -1,28 +1,31 @@
 package ro.dragossusi.frontend.app.di
 
-import Files
 import StatusWatcher
 import androidx.compose.runtime.Composable
-import ro.dragossusi.data.lathehal.local.di.LatheHalLocalDataModule
-import com.mindovercnc.data.lathehal.remote.di.LatheHalRemoteDataModule
-import ro.dragossusi.data.linuxcnc.local.di.LinuxcncLegacyDataModule
-import com.mindovercnc.data.linuxcnc.remote.di.LinuxcncRemoteDataModule
-import ro.dragossusi.backend.database.di.databaseModule
-import ro.dragossusi.dispatcher.DispatchersModule
-import ro.dragossusi.editor.reader.EditorReader
-import ro.dragossusi.editor.reader.FileEditorReader
-import com.mindovercnc.linuxcnc.di.*
-import ro.dragossusi.data.gcode.local.di.GCodeLocalModule
-import ro.dragossusi.data.settings.local.di.SettingsLocalModule
-import com.mindovercnc.linuxcnc.settings.remote.di.SettingsRemoteModule
-import ro.dragossusi.data.lathetools.local.di.ToolsLocalModule
-import com.mindovercnc.linuxcnc.tools.remote.di.ToolsRemoteModule
+import com.mindovercnc.linuxcnc.di.DomainModule
+import com.mindovercnc.linuxcnc.di.EditorModule
+import com.mindovercnc.linuxcnc.di.KtLcncModule
+import com.mindovercnc.linuxcnc.di.ParseFactoryModule
+import com.mindovercnc.linuxcnc.di.startupModule
 import okio.FileSystem
 import org.kodein.di.DI
 import org.kodein.di.bindProvider
 import org.kodein.di.bindSingleton
 import org.kodein.di.compose.withDI
 import org.kodein.di.instance
+import ro.dragossusi.backend.database.di.databaseModule
+import ro.dragossusi.data.common.impl.di.CommonDataModule
+import ro.dragossusi.data.gcode.local.di.GCodeLocalModule
+import ro.dragossusi.data.lathehal.local.di.LatheHalLocalDataModule
+import ro.dragossusi.data.lathetools.local.di.ToolsLocalModule
+import ro.dragossusi.data.linuxcnc.local.di.LinuxcncLegacyDataModule
+import ro.dragossusi.data.settings.local.di.SettingsLocalModule
+import ro.dragossusi.dispatcher.DispatchersModule
+import ro.dragossusi.editor.reader.EditorReader
+import ro.dragossusi.editor.reader.FileEditorReader
+import ro.dragossusi.frontend.app.Files
+import ro.dragossusi.frontend.app.config.AppConfig
+import ro.dragossusi.frontend.app.config.Communication
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -57,15 +60,8 @@ val LocalDataModule = DI.Module("local_data") {
     )
 }
 
-val RemoteDataModule = DI.Module("remote_data") {
-    importAll(
-        LinuxcncRemoteDataModule,
-        LatheHalRemoteDataModule,
-        ToolsRemoteModule,
-        SettingsRemoteModule,
-        GrpcModule
-    )
-}
+// TODO: wire remote data modules once data/*/remote are migrated to Bazel
+val RemoteDataModule = DI.Module("remote_data") {}
 
 fun appDi(appConfig: AppConfig) = DI.Module("app") {
     val dataModule =
