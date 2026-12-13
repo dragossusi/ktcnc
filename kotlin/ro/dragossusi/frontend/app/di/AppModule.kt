@@ -3,9 +3,9 @@ package ro.dragossusi.frontend.app.di
 import Files
 import StatusWatcher
 import androidx.compose.runtime.Composable
-import com.mindovercnc.data.lathehal.local.di.LatheHalLocalDataModule
+import ro.dragossusi.data.lathehal.local.di.LatheHalLocalDataModule
 import com.mindovercnc.data.lathehal.remote.di.LatheHalRemoteDataModule
-import com.mindovercnc.data.linuxcnc.local.di.LinuxcncLegacyDataModule
+import ro.dragossusi.data.linuxcnc.local.di.LinuxcncLegacyDataModule
 import com.mindovercnc.data.linuxcnc.remote.di.LinuxcncRemoteDataModule
 import ro.dragossusi.backend.database.di.databaseModule
 import ro.dragossusi.dispatcher.DispatchersModule

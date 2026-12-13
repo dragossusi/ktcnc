@@ -1,6 +1,6 @@
 package com.mindovercnc.data.linuxcnc.remote.di
 
-import com.mindovercnc.data.linuxcnc.*
+import ro.dragossusi.data.linuxcnc.api.*
 import com.mindovercnc.data.linuxcnc.remote.*
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton
