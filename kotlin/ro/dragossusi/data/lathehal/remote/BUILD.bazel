@@ -1,0 +1,15 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+
+kt_jvm_library(
+    name = "remote",
+    srcs = glob(["**/*.kt"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        "//kotlin/ro/dragossusi/data/lathehal/api",
+        "@linuxcnc_proto//:linuxcnc_kt_grpc",
+        "@linuxcnc_proto//:linuxcnc_kt_proto",
+        "@maven//:io_github_microutils_kotlin_logging_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
+    ],
+)

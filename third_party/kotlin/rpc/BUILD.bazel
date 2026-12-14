@@ -1,0 +1,12 @@
+load("@rules_kotlin//kotlin:core.bzl", "kt_compiler_plugin")
+
+kt_compiler_plugin(
+    name = "rpc_plugin",
+    compile_phase = True,
+    id = "org.jetbrains.kotlinx.rpc",
+    stubs_phase = True,
+    visibility = ["//visibility:public"],
+    deps = [
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_compiler_plugin_cli",
+    ],
+)
