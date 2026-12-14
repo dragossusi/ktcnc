@@ -1,16 +1,22 @@
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
+
+compose_resources(
+    name = "compose_resources",
+    package_name = "ktcnc.frontend.screen.manual.generated.resources",
+    srcs = glob(["src/commonMain/composeResources/**"]),
+)
 
 kt_jvm_library(
     name = "manual",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]) + glob(["src/bazelResources/kotlin/**/*.kt"]),
+    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
     plugins = [
         "//third_party/kotlin/compose:compose_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",
     ],
-    resource_strip_prefix = "frontend/screen/manual/src/bazelResources/resources",
-    resources = glob(["src/bazelResources/resources/**"]),
     visibility = ["//visibility:public"],
     deps = [
+        ":compose_resources",
         "//frontend/compose",
         "//frontend/domain",
         "//frontend/listitem",

@@ -55,12 +55,30 @@ maven.install(
         "androidx.sqlite:sqlite-bundled-jvm:2.6.2",
         # bignum
         "com.ionspin.kotlin:bignum-jvm:0.3.10",
+        # testing
+        "junit:junit:4.13.2",
+        "org.jetbrains.kotlin:kotlin-test-junit:2.3.20",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.10.2",
+        "io.mockk:mockk-jvm:1.13.17",
+        "org.jetbrains.compose.ui:ui-test-junit4-desktop:1.10.0",
+        "io.github.takahirom.roborazzi:roborazzi-core-jvm:1.52.0",
     ],
     repositories = [
         "https://maven.google.com",
         "https://repo1.maven.org/maven2",
         "https://maven.pkg.jetbrains.space/public/p/compose/dev",
     ],
+)
+maven.artifact(
+    artifact = "roborazzi-compose-desktop-desktop",
+    exclusions = [
+        "org.jetbrains.compose.desktop:desktop",
+        "org.jetbrains.compose.runtime:runtime-desktop",
+        "org.jetbrains.compose.ui:ui-graphics-desktop",
+        "org.jetbrains.compose.ui:ui-test-junit4-desktop",
+    ],
+    group = "io.github.takahirom.roborazzi",
+    version = "1.52.0",
 )
 use_repo(maven, "maven")
 
@@ -70,7 +88,11 @@ bazel_dep(name = "rules_kotlin", version = "2.3.20")
 register_toolchains("//:kotlin_toolchain")
 
 bazel_dep(name = "linuxcnc_proto")
-local_path_override(module_name = "linuxcnc_proto", path="/home/dragos/IdeaProjects/linuxcnc-proto")
+git_override(
+    module_name = "linuxcnc_proto",
+    commit = "caa21bd5a3b475080356afd12e10a89185d5395e",
+    remote = "https://github.com/dragossusi/linuxcnc-proto.git",
+)
 
 single_version_override(
     module_name = "abseil-cpp",

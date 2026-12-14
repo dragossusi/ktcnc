@@ -46,9 +46,12 @@ class ManualTurningUseCaseTest {
 
     private val motionStatusFlowMock =
         MutableStateFlow(
-            MotionStatus(
-                spindle_status = listOf(SpindleStatus(direction = SpindleDirection.SPINDLE_DIRECTION_REVERSE))
-            )
+            MotionStatus.newBuilder()
+                .addSpindleStatus(
+                    SpindleStatus.newBuilder()
+                        .setDirection(SpindleDirection.SPINDLE_DIRECTION_STOPPED)
+                )
+                .build()
         )
 
     private val statusRepository =

@@ -1,4 +1,4 @@
-load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library", "kt_jvm_test")
 
 kt_jvm_library(
     name = "domain",
@@ -47,5 +47,43 @@ kt_jvm_library(
         "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json_jvm",
         "@maven//:org_kodein_di_kodein_di_framework_compose_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",
+    ],
+)
+
+kt_jvm_test(
+    name = "manual_turning_helper_test",
+    size = "small",
+    srcs = ["src/commonTest/kotlin/com/mindovercnc/linuxcnc/domain/ManualTurningHelperTest.kt"],
+    test_class = "com.mindovercnc.linuxcnc.domain.ManualTurningHelperTest",
+    deps = [
+        ":domain",
+        "//kotlin/ro/dragossusi/data/linuxcnc/api",
+        "//kotlin/ro/dragossusi/model",
+        "//kotlin/ro/dragossusi/model/codegen",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlin_kotlin_test_junit",
+    ],
+)
+
+kt_jvm_test(
+    name = "manual_turning_use_case_test",
+    size = "small",
+    srcs = ["src/jvmTest/kotlin/com/mindovercnc/linuxcnc/domain/ManualTurningUseCaseTest.kt"],
+    test_class = "com.mindovercnc.linuxcnc.domain.ManualTurningUseCaseTest",
+    deps = [
+        ":domain",
+        "//kotlin/ro/dragossusi/data/common/api",
+        "//kotlin/ro/dragossusi/data/lathehal/api",
+        "//kotlin/ro/dragossusi/data/linuxcnc/api",
+        "//kotlin/ro/dragossusi/data/settings/api",
+        "//kotlin/ro/dragossusi/dispatcher",
+        "//kotlin/ro/dragossusi/model",
+        "@linuxcnc_proto//:linuxcnc_kt_proto",
+        "@maven//:ch_qos_logback_logback_classic",
+        "@maven//:io_mockk_mockk_dsl_jvm",
+        "@maven//:io_mockk_mockk_jvm",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_test_jvm",
     ],
 )

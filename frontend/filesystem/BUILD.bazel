@@ -1,15 +1,21 @@
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
+
+compose_resources(
+    name = "compose_resources",
+    package_name = "ktcnc.frontend.filesystem.generated.resources",
+    srcs = glob(["src/commonMain/composeResources/**"]),
+)
 
 kt_jvm_library(
     name = "filesystem",
     srcs = glob(["src/commonMain/kotlin/**/*.kt"]) + [
         "src/jvmMain/kotlin/components/filesystem/FileSystemItemView.jvm.kt",
-    ] + glob(["src/bazelResources/kotlin/**/*.kt"]),
+    ],
     plugins = ["//third_party/kotlin/compose:compose_plugin"],
-    resource_strip_prefix = "frontend/filesystem/src/bazelResources/resources",
-    resources = glob(["src/bazelResources/resources/**"]),
     visibility = ["//visibility:public"],
     deps = [
+        ":compose_resources",
         "//frontend/scroll",
         "//kotlin/ro/dragossusi/model",
         "//third_party/kotlin/compose:compose_desktop",

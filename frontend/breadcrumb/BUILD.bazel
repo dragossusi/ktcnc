@@ -1,4 +1,4 @@
-load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library", "kt_jvm_test")
 
 kt_jvm_library(
     name = "breadcrumb",
@@ -8,5 +8,24 @@ kt_jvm_library(
     deps = [
         "//frontend/scroll",
         "//third_party/kotlin/compose:compose_desktop",
+    ],
+)
+
+kt_jvm_test(
+    name = "breadcrumb_view_test",
+    size = "small",
+    srcs = ["src/jvmTest/kotlin/components/breadcrumb/BreadCrumbViewTest.kt"],
+    data = glob(["preview/**"]),
+    jvm_flags = ["-Duser.home=/tmp"],
+    plugins = ["//third_party/kotlin/compose:compose_plugin"],
+    test_class = "components.breadcrumb.BreadCrumbViewTest",
+    deps = [
+        ":breadcrumb",
+        "//third_party/kotlin/compose:compose_desktop",
+        "@maven//:io_github_takahirom_roborazzi_roborazzi_compose_desktop_desktop",
+        "@maven//:io_github_takahirom_roborazzi_roborazzi_core_jvm",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_compose_ui_ui_test_desktop",
+        "@maven//:org_jetbrains_compose_ui_ui_test_junit4_desktop",
     ],
 )
