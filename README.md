@@ -125,7 +125,7 @@ TODO
 
 ## Screenshots
 
-![InputDialogView.png](frontend%2Fnumpad%2Fpreview%2FInputDialogView.png)
+![InputDialogView.png](kotlin/ro/dragossusi/frontend/numpad/preview/InputDialogView.png)
 
 [![screenshot](preview/programs.png)](preview/programs.png)
 

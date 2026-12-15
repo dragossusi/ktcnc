@@ -55,6 +55,8 @@ maven.install(
         "androidx.sqlite:sqlite-bundled-jvm:2.6.2",
         # bignum
         "com.ionspin.kotlin:bignum-jvm:0.3.10",
+        # statemachine
+        "io.github.nsk90:kstatemachine:0.9.4",
         # ktor & kotlinx-rpc
         "io.grpc:grpc-netty-shaded:1.75.0",
         "io.ktor:ktor-client-core-jvm:3.3.0",

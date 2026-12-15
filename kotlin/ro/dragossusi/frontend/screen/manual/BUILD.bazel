@@ -1,0 +1,44 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
+
+compose_resources(
+    name = "compose_resources",
+    package_name = "ktcnc.frontend.screen.manual.generated.resources",
+    srcs = glob(["src/commonMain/composeResources/**"]),
+)
+
+kt_jvm_library(
+    name = "manual",
+    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    plugins = [
+        "//third_party/kotlin/compose:compose_plugin",
+        "//third_party/kotlin/serialization:serialization_plugin",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":compose_resources",
+        "//kotlin/ro/dragossusi/frontend/compose",
+        "//kotlin/ro/dragossusi/frontend/domain",
+        "//kotlin/ro/dragossusi/frontend/listitem",
+        "//kotlin/ro/dragossusi/frontend/numpad",
+        "//kotlin/ro/dragossusi/frontend/screen/base",
+        "//kotlin/ro/dragossusi/frontend/scroll",
+        "//kotlin/ro/dragossusi/frontend/widgets",
+        "//kotlin/ro/dragossusi/data/common/api",
+        "//kotlin/ro/dragossusi/data/lathehal/api",
+        "//kotlin/ro/dragossusi/data/lathetools/api",
+        "//kotlin/ro/dragossusi/data/linuxcnc/api",
+        "//kotlin/ro/dragossusi/data/settings/api",
+        "//kotlin/ro/dragossusi/format",
+        "//kotlin/ro/dragossusi/model",
+        "//third_party/kotlin/compose:compose_desktop",
+        "//third_party/kotlin/compose:decompose",
+        "//kotlin/linuxcnc:proto_utils",
+        "@linuxcnc_proto//:linuxcnc_kt_proto",
+        "@maven//:io_github_microutils_kotlin_logging_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
+        "@maven//:org_kodein_di_kodein_di_framework_compose_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
+    ],
+)

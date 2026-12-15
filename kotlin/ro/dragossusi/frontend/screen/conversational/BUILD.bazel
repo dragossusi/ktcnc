@@ -1,0 +1,31 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+
+kt_jvm_library(
+    name = "conversational",
+    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    plugins = [
+        "//third_party/kotlin/compose:compose_plugin",
+        "//third_party/kotlin/serialization:serialization_plugin",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//kotlin/ro/dragossusi/frontend/compose",
+        "//kotlin/ro/dragossusi/frontend/domain",
+        "//kotlin/ro/dragossusi/frontend/listitem",
+        "//kotlin/ro/dragossusi/frontend/numpad",
+        "//kotlin/ro/dragossusi/frontend/screen/base",
+        "//kotlin/ro/dragossusi/frontend/widgets",
+        "//kotlin/ro/dragossusi/format",
+        "//kotlin/ro/dragossusi/model",
+        "//kotlin/ro/dragossusi/model/codegen",
+        "//kotlin/ro/dragossusi/model/codegen/geometry",
+        "//kotlin/ro/dragossusi/model/codegen/operation",
+        "//third_party/kotlin/compose:compose_desktop",
+        "//third_party/kotlin/compose:decompose",
+        "@maven//:io_github_microutils_kotlin_logging_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
+        "@maven//:org_kodein_di_kodein_di_framework_compose_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
+    ],
+)
