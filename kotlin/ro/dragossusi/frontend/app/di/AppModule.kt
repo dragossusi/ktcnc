@@ -7,6 +7,11 @@ import com.mindovercnc.linuxcnc.di.EditorModule
 import com.mindovercnc.linuxcnc.di.KtLcncModule
 import com.mindovercnc.linuxcnc.di.ParseFactoryModule
 import com.mindovercnc.linuxcnc.di.startupModule
+import io.grpc.ManagedChannel
+import io.grpc.ManagedChannelBuilder
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import kotlinx.rpc.krpc.ktor.client.installKrpc
 import okio.FileSystem
 import org.kodein.di.DI
 import org.kodein.di.bindProvider
@@ -16,10 +21,16 @@ import org.kodein.di.instance
 import ro.dragossusi.backend.database.di.databaseModule
 import ro.dragossusi.data.common.impl.di.CommonDataModule
 import ro.dragossusi.data.gcode.local.di.GCodeLocalModule
+import ro.dragossusi.data.gcode.remote.di.GCodeRemoteModule
 import ro.dragossusi.data.lathehal.local.di.LatheHalLocalDataModule
+import ro.dragossusi.data.lathehal.remote.di.LatheHalRemoteDataModule
 import ro.dragossusi.data.lathetools.local.di.ToolsLocalModule
+import ro.dragossusi.data.lathetools.remote.di.ToolsRemoteModule
 import ro.dragossusi.data.linuxcnc.local.di.LinuxcncLegacyDataModule
+import ro.dragossusi.data.linuxcnc.remote.di.LinuxcncRemoteDataModule
 import ro.dragossusi.data.settings.local.di.SettingsLocalModule
+import ro.dragossusi.data.settings.remote.di.SettingsRemoteModule
+import ro.dragossusi.proto.linuxcnc.LinuxCncGrpcKt
 import ro.dragossusi.dispatcher.DispatchersModule
 import ro.dragossusi.editor.reader.EditorReader
 import ro.dragossusi.editor.reader.FileEditorReader
@@ -60,14 +71,32 @@ val LocalDataModule = DI.Module("local_data") {
     )
 }
 
-// TODO: wire remote data modules once data/*/remote are migrated to Bazel
-val RemoteDataModule = DI.Module("remote_data") {}
+fun remoteDataModule(remote: Communication.Remote) = DI.Module("remote_data") {
+    bindSingleton<ManagedChannel> {
+        ManagedChannelBuilder.forTarget(remote.host)
+            .usePlaintext()
+            .build()
+    }
+    bindSingleton { LinuxCncGrpcKt.LinuxCncCoroutineStub(instance<ManagedChannel>()) }
+    bindSingleton {
+        HttpClient(CIO) {
+            installKrpc()
+        }
+    }
+    importAll(
+        LinuxcncRemoteDataModule,
+        LatheHalRemoteDataModule,
+        ToolsRemoteModule,
+        GCodeRemoteModule,
+        SettingsRemoteModule,
+    )
+}
 
 fun appDi(appConfig: AppConfig) = DI.Module("app") {
     val dataModule =
-        when (appConfig.communication) {
+        when (val comm = appConfig.communication) {
             Communication.Local -> LocalDataModule
-            is Communication.Remote -> RemoteDataModule
+            is Communication.Remote -> remoteDataModule(comm)
         }
 
     val iniModule = startupModule(appConfig.iniFile)

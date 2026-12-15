@@ -73,50 +73,44 @@ detailed
 
 ## Build
 
-When cloning the project, you need to run the following command in the root of the project:
+This project uses [Bazel](https://bazel.build/) (via Bazelisk).
 
-```shell
-git submodule update --init --recursive
-```
-
-This will clone the 3rd party library that this project depends on.
-
-### Gradle
-
-Set the required arguments in `gradle.properties` **or** environment variables.
-
-| Env           | Property      | Description                     |
-|---------------|---------------|---------------------------------|
-| LINUXCNC_HOME | linuxcnc.home | The linuxcnc home folder        |
-| LINUXCNC_JDK  | linuxcnc.jdk  | The jdk to be used for JNI      |
-| ANDROID_HOME  |               | The location of the android SDK |
-
-### Bazel
-
-Create a file named `user.bazelrc` with that defines the env variables:
+Optionally create a `user.bazelrc` file in the workspace root if you need local environment overrides (e.g., `ANDROID_HOME`):
 
 ```bazelrc
 common --repo_env=ANDROID_HOME=/path/to/sdk
 ```
 
-[//]: # (| VTK_JAR       | vtk.jar       | Path to vtk.jar            |)
+Build all targets:
 
-[//]: # (| VTK_LIB       | vtk.lib       | Path to vtk so files       |)
+```shell
+bazel build //...
+```
 
-TODO
+Run all tests:
+
+```shell
+bazel test //...
+```
 
 ## Run the app
 
-At least while in the development phase, in order to run the app, you will need to have the linuxcnc running in the
+At least while in the development phase, in order to run the app locally, you will need to have LinuxCNC running in the
 background.
-This is because this app will use the same NML channels & it will read the memory buffers that LinuxCnc is using to
+This is because this app uses the same NML channels and reads the memory buffers that LinuxCNC is using to
 interact with the UI.
-That means that any postgui.hal files will have to be executed manually.
+That means that any `postgui.hal` files will have to be executed manually.
 
-Run using gradle(you need to specify an ini file to run):
+Run the desktop app using Bazel (specify an `.ini` file as an argument):
 
 ```shell
-./gradlew run --args="configs/sim/axis/lathe.ini"
+bazel run //kotlin/ro/dragossusi/frontend/app -- configs/sim/axis/lathe.ini
+```
+
+Run the backend RPC server:
+
+```shell
+bazel run //kotlin/ro/dragossusi/backend/server
 ```
 
 Other arguments:

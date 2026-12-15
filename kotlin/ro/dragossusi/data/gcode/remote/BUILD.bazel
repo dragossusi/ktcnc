@@ -9,5 +9,6 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/reader/gcode",
         "@maven//:com_squareup_okio_okio_jvm",
         "@maven//:io_github_microutils_kotlin_logging_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
     ],
 )

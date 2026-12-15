@@ -1,6 +1,6 @@
 directories:
+  frontend
   kotlin
-  proto
   third_party
 
 targets:

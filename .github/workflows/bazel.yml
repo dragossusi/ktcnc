@@ -1,0 +1,39 @@
+name: Bazel CI
+
+on:
+  push:
+    branches: [ "develop", "bazel" ]
+  pull_request:
+    branches: [ "develop", "bazel" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Bazel repository and disk cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/bazel-repo
+            ~/.cache/bazel-disk
+          key: bazel-${{ runner.os }}-${{ hashFiles('MODULE.bazel', '.bazeliskrc', '.bazelrc') }}
+          restore-keys: |
+            bazel-${{ runner.os }}-
+
+      - name: Build all targets
+        run: |
+          bazel build //... \
+            --repository_cache=~/.cache/bazel-repo \
+            --disk_cache=~/.cache/bazel-disk
+
+      - name: Run all tests
+        run: |
+          bazel test //... \
+            --test_output=errors \
+            --repository_cache=~/.cache/bazel-repo \
+            --disk_cache=~/.cache/bazel-disk

@@ -13,12 +13,10 @@ test/*
 .prjInfo
 unused*
 bin*
-.gradle/
 .idea/
 .kotlin/
 
 **/build
-kotlin-js-store/yarn.lock
 /bazel-*
 bazel-bin
 bazel-ktcnc
@@ -28,5 +26,4 @@ bazel-out
 bazel-testlogs
 MODULE.bazel.lock
 user.bazelrc
-**/bazelResources/
 .bazelbsp/
