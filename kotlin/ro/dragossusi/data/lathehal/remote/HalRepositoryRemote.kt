@@ -24,7 +24,7 @@ import ro.dragossusi.proto.linuxcnc.hal.HalPinValue
 class HalRepositoryRemote(
     private val linuxCncGrpc: LinuxCncGrpcKt.LinuxCncCoroutineStub
 ) : HalRepository {
-    private val halComponent: HalComponent?
+    private var halComponent: HalComponent? = null
     private var pinJoystickXPlus: HalPin? = null
     private var pinJoystickXMinus: HalPin? = null
     private var pinJoystickZPlus: HalPin? = null
@@ -46,34 +46,34 @@ class HalRepositoryRemote(
     private var pinToolChangeRequest: HalPin? = null
     private var pinToolChangeResponse: HalPin? = null
 
-    init {
-        halComponent = createComponent(ComponentName)
-        if (halComponent != null) {
-            initPins(halComponent)
-        }
+    suspend fun initialize() {
+        if (halComponent != null) return
+        val component = createComponent(ComponentName) ?: return
+        halComponent = component
+        initPins(component)
     }
 
-    private fun createComponent(name: String): HalComponent? {
+    private suspend fun createComponent(name: String): HalComponent? {
         val request = CreateComponentRequest.newBuilder().setName(name).build()
         return try {
-            runBlocking { linuxCncGrpc.createComponent(request) }
+            linuxCncGrpc.createComponent(request)
         } catch (e: Exception) {
             logger.error(e) { "Failed to create HAL component $name" }
             null
         }
     }
 
-    private fun HalComponent.addPin(name: String, type: HalPinType, dir: HalPinDir): HalPin {
+    private suspend fun HalComponent.addPin(name: String, type: HalPinType, dir: HalPinDir): HalPin {
         val request = CreatePinRequest.newBuilder()
             .setComponentName(this.name)
             .setName(name)
             .setType(type)
             .setDir(dir)
             .build()
-        return runBlocking { linuxCncGrpc.createPin(request) }
+        return linuxCncGrpc.createPin(request)
     }
 
-    private fun initPins(component: HalComponent) {
+    private suspend fun initPins(component: HalComponent) {
         pinJoystickXPlus = component.addPin(PinJoystickXPlus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
         pinJoystickXMinus = component.addPin(PinJoystickXMinus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
         pinJoystickZPlus = component.addPin(PinJoystickZPlus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
@@ -99,11 +99,9 @@ class HalRepositoryRemote(
         pinToolChangeResponse =
             component.addPin(PinToolChangeResponse, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_OUT)
 
-        runBlocking {
-            linuxCncGrpc.readyComponent(
-                ReadyComponentRequest.newBuilder().setName(component.name).build()
-            )
-        }
+        linuxCncGrpc.readyComponent(
+            ReadyComponentRequest.newBuilder().setName(component.name).build()
+        )
     }
 
     private val HalPin.fullPinName: String

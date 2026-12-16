@@ -1,8 +1,11 @@
-load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library", "kt_jvm_test")
 
 kt_jvm_library(
     name = "remote",
-    srcs = glob(["**/*.kt"]),
+    srcs = glob(
+        ["**/*.kt"],
+        exclude = ["test/**"],
+    ),
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/data/lathehal/api",
@@ -11,5 +14,22 @@ kt_jvm_library(
         "@maven//:io_github_microutils_kotlin_logging_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",
+    ],
+)
+
+kt_jvm_test(
+    name = "hal_repository_remote_test",
+    size = "small",
+    srcs = ["test/HalRepositoryRemoteTest.kt"],
+    test_class = "ro.dragossusi.data.lathehal.remote.HalRepositoryRemoteTest",
+    deps = [
+        ":remote",
+        "@linuxcnc_proto//:linuxcnc_kt_grpc",
+        "@linuxcnc_proto//:linuxcnc_kt_proto",
+        "@maven//:io_grpc_grpc_api",
+        "@maven//:io_grpc_grpc_inprocess",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_test_jvm",
     ],
 )

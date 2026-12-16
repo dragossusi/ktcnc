@@ -7,7 +7,6 @@ import ro.dragossusi.data.lathehal.api.HalRepository
 import ro.dragossusi.data.lathehal.remote.HalRepositoryRemote
 
 val LatheHalRemoteDataModule = DI.Module("lathehal_remote_data") {
-    bindSingleton<HalRepository> {
-        HalRepositoryRemote(instance())
-    }
+    bindSingleton { HalRepositoryRemote(instance()) }
+    bindSingleton<HalRepository> { instance<HalRepositoryRemote>() }
 }
