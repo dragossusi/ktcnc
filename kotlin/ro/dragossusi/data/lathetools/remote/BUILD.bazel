@@ -3,10 +3,23 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 kt_jvm_library(
     name = "remote",
     srcs = glob(["**/*.kt"]),
+    plugins = [
+        "//third_party/kotlin/rpc:rpc_plugin",
+    ],
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/data/lathetools/api",
+        "//kotlin/ro/dragossusi/data/linuxcnc/remote",
+        "//kotlin/ro/dragossusi/ktcnc/rpc:tools_rpc",
         "@maven//:io_github_microutils_kotlin_logging_jvm",
+        "@maven//:io_ktor_ktor_client_core_jvm",
+        "@maven//:io_ktor_ktor_http_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_client_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_ktor_client_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_serialization_json_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",
     ],
 )

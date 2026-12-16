@@ -32,3 +32,21 @@ kt_jvm_library(
         "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
     ],
 )
+
+kt_jvm_library(
+    name = "tools_rpc",
+    srcs = ["ToolsService.kt"],
+    plugins = [
+        "//third_party/kotlin/rpc:rpc_plugin",
+        "//third_party/kotlin/serialization:serialization_plugin",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//kotlin/ro/dragossusi/data/lathetools/api",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_serialization_json_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
+    ],
+)

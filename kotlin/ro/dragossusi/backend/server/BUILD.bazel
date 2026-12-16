@@ -13,7 +13,10 @@ kt_jvm_library(
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/backend/database",
+        "//kotlin/ro/dragossusi/data/lathetools/api",
+        "//kotlin/ro/dragossusi/data/lathetools/local",
         "//kotlin/ro/dragossusi/ktcnc/rpc",
+        "//kotlin/ro/dragossusi/ktcnc/rpc:tools_rpc",
         "@maven//:com_squareup_okio_okio_jvm",
         "@maven//:io_ktor_ktor_server_core_jvm",
         "@maven//:io_ktor_ktor_server_netty_jvm",
@@ -25,6 +28,7 @@ kt_jvm_library(
         "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_serialization_json_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_server_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
     ],
 )
 

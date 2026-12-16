@@ -1,34 +1,22 @@
 package ro.dragossusi.data.lathetools.remote
 
-import mu.KotlinLogging
 import ro.dragossusi.data.lathetools.api.CuttingInsertsRepository
 import ro.dragossusi.data.lathetools.api.model.CuttingInsert
 
-/** Implementation for [CuttingInsertsRepository]. */
-class CuttingInsertsRepositoryRemote : CuttingInsertsRepository {
+/** Remote kRPC implementation for [CuttingInsertsRepository]. */
+class CuttingInsertsRepositoryRemote(
+    private val client: ToolsRpcClient,
+) : CuttingInsertsRepository {
 
-    init {
-        LOG.warn { "Remote implementation is missing" }
-    }
+    override suspend fun insert(cuttingInsert: CuttingInsert) =
+        client.call { it.insertCuttingInsert(cuttingInsert) }
 
-    override suspend fun insert(cuttingInsert: CuttingInsert) {
-        /* no-op */
-    }
+    override suspend fun update(cuttingInsert: CuttingInsert) =
+        client.call { it.updateCuttingInsert(cuttingInsert) }
 
-    override suspend fun update(cuttingInsert: CuttingInsert) {
-        /* no-op */
-    }
+    override suspend fun findAll(): List<CuttingInsert> =
+        client.call { it.findAllCuttingInserts() }
 
-    override suspend fun findAll(): List<CuttingInsert> {
-        /* no-op */
-        return emptyList()
-    }
-
-    override suspend fun delete(cuttingInsert: CuttingInsert) {
-        /* no-op */
-    }
-
-    companion object {
-        private val LOG = KotlinLogging.logger("CuttingInsertsRepository")
-    }
+    override suspend fun delete(cuttingInsert: CuttingInsert) =
+        client.call { it.deleteCuttingInsert(cuttingInsert) }
 }
