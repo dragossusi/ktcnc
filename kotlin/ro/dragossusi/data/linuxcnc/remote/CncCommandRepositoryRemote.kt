@@ -1,5 +1,6 @@
 package ro.dragossusi.data.linuxcnc.remote
 
+import io.grpc.StatusException
 import kotlinx.coroutines.runBlocking
 import mu.KotlinLogging
 import ro.dragossusi.data.linuxcnc.api.CncCommandRepository
@@ -16,56 +17,64 @@ class CncCommandRepositoryRemote(
     private val linuxCncGrpc: LinuxCncGrpcKt.LinuxCncCoroutineStub
 ) : CncCommandRepository {
 
-    override fun setTaskMode(taskMode: TaskMode) {
+    private fun runCommand(name: String, block: suspend () -> Unit) {
+        try {
+            runBlocking { block() }
+        } catch (e: StatusException) {
+            logger.error(e) { "gRPC command $name failed: ${e.status}" }
+        }
+    }
+
+    override fun setTaskMode(taskMode: TaskMode) = runCommand("setTaskMode") {
         val request = SetTaskModeRequest.newBuilder().setTaskMode(taskMode).build()
-        runBlocking { linuxCncGrpc.setTaskMode(request) }
+        linuxCncGrpc.setTaskMode(request)
     }
 
-    override fun setTaskState(taskState: TaskState) {
+    override fun setTaskState(taskState: TaskState) = runCommand("setTaskState") {
         val request = SetTaskStateRequest.newBuilder().setTaskState(taskState).build()
-        runBlocking { linuxCncGrpc.setTaskState(request) }
+        linuxCncGrpc.setTaskState(request)
     }
 
-    override fun taskAbort() {
-        val request = TaskAbortRequest.getDefaultInstance()
-        runBlocking { linuxCncGrpc.taskAbort(request) }
+    override fun taskAbort() = runCommand("taskAbort") {
+        linuxCncGrpc.taskAbort(TaskAbortRequest.getDefaultInstance())
     }
 
     override fun homeAll() {
         homeAxis(-1)
     }
 
-    override fun homeAxis(jointNumber: Int) {
+    override fun homeAxis(jointNumber: Int) = runCommand("homeAxis") {
         val request = HomeAxisRequest.newBuilder().setJointNumber(jointNumber).build()
-        runBlocking { linuxCncGrpc.homeAxis(request) }
+        linuxCncGrpc.homeAxis(request)
     }
 
-    override fun overrideLimits(jointNumber: Int) {
-        val request = OverrideLimitsRequest.getDefaultInstance()
-        runBlocking { linuxCncGrpc.overrideLimits(request) }
+    override fun overrideLimits(jointNumber: Int) = runCommand("overrideLimits") {
+        linuxCncGrpc.overrideLimits(OverrideLimitsRequest.getDefaultInstance())
     }
 
     override fun unHomeAll() {
         unHomeAxis(-1)
     }
 
-    override fun unHomeAxis(jointNumber: Int) {
+    override fun unHomeAxis(jointNumber: Int) = runCommand("unHomeAxis") {
         val request = UnhomeAxisRequest.newBuilder().setJointNumber(jointNumber).build()
-        runBlocking { linuxCncGrpc.unhomeAxis(request) }
+        linuxCncGrpc.unhomeAxis(request)
     }
 
-    override fun setFeedHold(hold: Boolean) {
+    override fun setFeedHold(hold: Boolean) = runCommand("setFeedHold") {
         val request = SetFeedHoldRequest.newBuilder().setEnabled(hold).build()
-        runBlocking { linuxCncGrpc.setFeedHold(request) }
+        linuxCncGrpc.setFeedHold(request)
     }
 
     override fun runProgram() {
         setTaskMode(TaskMode.TASK_MODE_AUTO)
-        val request = SetAutoRequest.newBuilder()
-            .setAutoMode(AutoMode.AUTO_MODE_RUN)
-            .setFromLine(0)
-            .build()
-        runBlocking { linuxCncGrpc.setAuto(request) }
+        runCommand("runProgram") {
+            val request = SetAutoRequest.newBuilder()
+                .setAutoMode(AutoMode.AUTO_MODE_RUN)
+                .setFromLine(0)
+                .build()
+            linuxCncGrpc.setAuto(request)
+        }
     }
 
     override fun stopProgram() {
@@ -73,87 +82,88 @@ class CncCommandRepositoryRemote(
         taskAbort()
     }
 
-    override fun pauseProgram() {
+    override fun pauseProgram() = runCommand("pauseProgram") {
         val request = SetAutoRequest.newBuilder()
             .setAutoMode(AutoMode.AUTO_MODE_PAUSE)
             .setFromLine(0)
             .build()
-        runBlocking { linuxCncGrpc.setAuto(request) }
+        linuxCncGrpc.setAuto(request)
     }
 
-    override fun resumeProgram() {
+    override fun resumeProgram() = runCommand("resumeProgram") {
         val request = SetAutoRequest.newBuilder()
             .setAutoMode(AutoMode.AUTO_MODE_RESUME)
             .setFromLine(0)
             .build()
-        runBlocking { linuxCncGrpc.setAuto(request) }
+        linuxCncGrpc.setAuto(request)
     }
 
-    override fun stepProgram() {
+    override fun stepProgram() = runCommand("stepProgram") {
         val request = SetAutoRequest.newBuilder()
             .setAutoMode(AutoMode.AUTO_MODE_STEP)
             .setFromLine(0)
             .build()
-        runBlocking { linuxCncGrpc.setAuto(request) }
+        linuxCncGrpc.setAuto(request)
     }
 
-    override fun setFeedOverride(double: Double) {
+    override fun setFeedOverride(double: Double) = runCommand("setFeedOverride") {
         val request = SetFeedOverrideRequest.newBuilder().setRate(double).build()
-        runBlocking { linuxCncGrpc.setFeedOverride(request) }
+        linuxCncGrpc.setFeedOverride(request)
     }
 
-    override fun setTeleopEnable(enabled: Boolean) {
+    override fun setTeleopEnable(enabled: Boolean) = runCommand("setTeleopEnable") {
         val request = SetMotionModeRequest.newBuilder()
             .setMotionMode(if (enabled) MotionMode.MOTION_MODE_TELEOP else MotionMode.MOTION_MODE_JOINT)
             .build()
-        runBlocking { linuxCncGrpc.setMotionMode(request) }
+        linuxCncGrpc.setMotionMode(request)
     }
 
-    override fun jogContinuous(jogMode: JogMode, axisOrJoint: Int, speed: Double) {
+    override fun jogContinuous(jogMode: JogMode, axisOrJoint: Int, speed: Double) = runCommand("jogContinuous") {
         val request = JogContinuousRequest.newBuilder()
             .setJogMode(jogMode)
             .setJointOrAxis(axisOrJoint)
             .setVelocity(speed)
             .build()
-        runBlocking { linuxCncGrpc.jogContinuous(request) }
+        linuxCncGrpc.jogContinuous(request)
     }
 
-    override fun jogIncremental(jogMode: JogMode, axisOrJoint: Int, stepSize: Double, speed: Double) {
-        val request = JogIncrementalRequest.newBuilder()
-            .setJogMode(jogMode)
-            .setJointOrAxis(axisOrJoint)
-            .setVelocity(speed)
-            .setStepSize(stepSize)
-            .build()
-        runBlocking { linuxCncGrpc.jogIncremental(request) }
-    }
+    override fun jogIncremental(jogMode: JogMode, axisOrJoint: Int, stepSize: Double, speed: Double) =
+        runCommand("jogIncremental") {
+            val request = JogIncrementalRequest.newBuilder()
+                .setJogMode(jogMode)
+                .setJointOrAxis(axisOrJoint)
+                .setVelocity(speed)
+                .setStepSize(stepSize)
+                .build()
+            linuxCncGrpc.jogIncremental(request)
+        }
 
     override fun jogAbsolute(jogMode: JogMode, axisOrJoint: Int, position: Double, speed: Double) {
         logger.warn { "jogAbsolute is not supported by remote gRPC service" }
     }
 
-    override fun jogStop(jogMode: JogMode, axisOrJoint: Int) {
+    override fun jogStop(jogMode: JogMode, axisOrJoint: Int) = runCommand("jogStop") {
         val request = JogStopRequest.newBuilder()
             .setJogMode(jogMode)
             .setJointOrAxis(axisOrJoint)
             .build()
-        runBlocking { linuxCncGrpc.jogStop(request) }
+        linuxCncGrpc.jogStop(request)
     }
 
-    override fun setMinPositionLimit(jointNumber: Int, limit: Double) {
+    override fun setMinPositionLimit(jointNumber: Int, limit: Double) = runCommand("setMinPositionLimit") {
         val request = SetMinPositionLimitRequest.newBuilder()
             .setJointNum(jointNumber)
             .setLimit(limit)
             .build()
-        runBlocking { linuxCncGrpc.setMinPositionLimit(request) }
+        linuxCncGrpc.setMinPositionLimit(request)
     }
 
-    override fun setMaxPositionLimit(jointNumber: Int, limit: Double) {
+    override fun setMaxPositionLimit(jointNumber: Int, limit: Double) = runCommand("setMaxPositionLimit") {
         val request = SetMaxPositionLimitRequest.newBuilder()
             .setJointNum(jointNumber)
             .setLimit(limit)
             .build()
-        runBlocking { linuxCncGrpc.setMaxPositionLimit(request) }
+        linuxCncGrpc.setMaxPositionLimit(request)
     }
 
     override fun setBacklash(jointNumber: Int, backlash: Double) {
@@ -163,20 +173,24 @@ class CncCommandRepositoryRemote(
     override fun executeMdiCommand(command: String): Boolean {
         logger.info { "----MDI: $command" }
         val request = SendMdiCommandRequest.newBuilder().setCommand(command).build()
-        val response = runBlocking { linuxCncGrpc.sendMdiCommand(request) }
-        val result = response.result == CommandResult.COMMAND_RESULT_DONE ||
-            response.result == CommandResult.COMMAND_RESULT_EXEC
+        return try {
+            val response = runBlocking { linuxCncGrpc.sendMdiCommand(request) }
+            val result = response.result == CommandResult.COMMAND_RESULT_DONE ||
+                response.result == CommandResult.COMMAND_RESULT_EXEC
 
-        if (!result) {
-            logger.info { "-----MDI cmd failed: $command (${response.result})" }
+            if (!result) {
+                logger.info { "-----MDI cmd failed: $command (${response.result})" }
+            }
+            result
+        } catch (e: StatusException) {
+            logger.error(e) { "-----MDI cmd gRPC failed: $command (${e.status})" }
+            false
         }
-
-        return result
     }
 
-    override fun loadProgramFile(filePath: String) {
+    override fun loadProgramFile(filePath: String) = runCommand("loadProgramFile") {
         val request = LoadTaskPlanRequest.newBuilder().setFileName(filePath).build()
-        runBlocking { linuxCncGrpc.loadTaskPlan(request) }
+        linuxCncGrpc.loadTaskPlan(request)
     }
 
     companion object {
