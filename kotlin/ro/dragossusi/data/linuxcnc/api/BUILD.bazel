@@ -3,6 +3,9 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 kt_jvm_library(
     name = "api",
     srcs = glob(["**/*.kt"]),
+    plugins = [
+        "//third_party/kotlin/serialization:serialization_plugin",
+    ],
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/ktcnc/rpc:model",
@@ -10,5 +13,6 @@ kt_jvm_library(
         "@linuxcnc_proto//:linuxcnc_kt_proto",
         "@maven//:com_squareup_okio_okio_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
     ],
 )

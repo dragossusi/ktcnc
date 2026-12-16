@@ -1,5 +1,7 @@
 package ro.dragossusi.data.lathehal.remote
 
+import io.grpc.StatusException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.runBlocking
@@ -10,7 +12,7 @@ import ro.dragossusi.data.lathehal.api.model.JoystickStatus
 import ro.dragossusi.data.lathehal.api.model.SpindleSwitchStatus
 import ro.dragossusi.proto.linuxcnc.CreateComponentRequest
 import ro.dragossusi.proto.linuxcnc.CreatePinRequest
-import ro.dragossusi.proto.linuxcnc.GetPinValueRequest
+import ro.dragossusi.proto.linuxcnc.GetPinsRequest
 import ro.dragossusi.proto.linuxcnc.LinuxCncGrpcKt
 import ro.dragossusi.proto.linuxcnc.ReadyComponentRequest
 import ro.dragossusi.proto.linuxcnc.SetPinValueRequest
@@ -20,31 +22,43 @@ import ro.dragossusi.proto.linuxcnc.hal.HalPinDir
 import ro.dragossusi.proto.linuxcnc.hal.HalPinType
 import ro.dragossusi.proto.linuxcnc.hal.HalPinValue
 
-/** Implementation for [HalRepository]. */
+/** Implementation for [HalRepository] backed by `linuxcnc-grpc` HAL RPCs. */
 class HalRepositoryRemote(
-    private val linuxCncGrpc: LinuxCncGrpcKt.LinuxCncCoroutineStub
+    private val linuxCncGrpc: LinuxCncGrpcKt.LinuxCncCoroutineStub,
+    private val refreshRateMs: Long = DEFAULT_REFRESH_RATE_MS,
 ) : HalRepository {
     private var halComponent: HalComponent? = null
-    private var pinJoystickXPlus: HalPin? = null
-    private var pinJoystickXMinus: HalPin? = null
-    private var pinJoystickZPlus: HalPin? = null
-    private var pinJoystickZMinus: HalPin? = null
-    private var pinJoystickRapid: HalPin? = null
     private var pinIsPowerFeeding: HalPin? = null
-    private var pinCycleStart: HalPin? = null
-    private var pinCycleStop: HalPin? = null
-    private var pinSpindleSwitchRevIn: HalPin? = null
-    private var pinSpindleSwitchFwdIn: HalPin? = null
     private var pinSpindleStarted: HalPin? = null
-    private var pinJogIncrementValue: HalPin? = null
-    private var pinSpindleActualRpm: HalPin? = null
     private var pinAxisLimitXMin: HalPin? = null
     private var pinAxisLimitXMax: HalPin? = null
     private var pinAxisLimitZMin: HalPin? = null
     private var pinAxisLimitZMax: HalPin? = null
-    private var pinToolChangeToolNo: HalPin? = null
-    private var pinToolChangeRequest: HalPin? = null
     private var pinToolChangeResponse: HalPin? = null
+
+    /** Single batched snapshot flow polling all component pins via `GetPins`. */
+    private val pinsSnapshotFlow: Flow<Map<String, HalPinValue>> = flow {
+        val request = GetPinsRequest.newBuilder().setComponentName(ComponentName).build()
+        while (true) {
+            try {
+                val response = linuxCncGrpc.getPins(request)
+                val map = buildMap(response.pinsCount) {
+                    for (pin in response.pinsList) {
+                        val shortName = pin.name.removePrefix("$ComponentName.")
+                        put(shortName, pin.value)
+                    }
+                }
+                emit(map)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: StatusException) {
+                logger.error(e) { "Failed to poll HAL pins: ${e.status}" }
+            } catch (e: Exception) {
+                logger.error(e) { "Failed to poll HAL pins" }
+            }
+            delay(refreshRateMs)
+        }
+    }
 
     suspend fun initialize() {
         if (halComponent != null) return
@@ -74,28 +88,27 @@ class HalRepositoryRemote(
     }
 
     private suspend fun initPins(component: HalComponent) {
-        pinJoystickXPlus = component.addPin(PinJoystickXPlus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
-        pinJoystickXMinus = component.addPin(PinJoystickXMinus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
-        pinJoystickZPlus = component.addPin(PinJoystickZPlus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
-        pinJoystickZMinus = component.addPin(PinJoystickZMinus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
-        pinJoystickRapid = component.addPin(PinJoystickRapid, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinJoystickXPlus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinJoystickXMinus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinJoystickZPlus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinJoystickZMinus, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinJoystickRapid, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
         pinIsPowerFeeding = component.addPin(PinIsPowerFeeding, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_OUT)
-        pinSpindleSwitchRevIn = component.addPin(PinSpindleSwitchRevIn, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
-        pinSpindleSwitchFwdIn = component.addPin(PinSpindleSwitchFwdIn, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinSpindleSwitchRevIn, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinSpindleSwitchFwdIn, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
         pinSpindleStarted = component.addPin(PinSpindleStarted, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_OUT)
-        pinCycleStart = component.addPin(PinCycleStart, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
-        pinCycleStop = component.addPin(PinCycleStop, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
-        pinJogIncrementValue = component.addPin(PinJogIncrement, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_IN)
-        pinSpindleActualRpm = component.addPin(PinSpindleActualRpm, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinCycleStart, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinCycleStop, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinJogIncrement, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinSpindleActualRpm, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_IN)
 
         pinAxisLimitXMin = component.addPin(PinAxisLimitXMin, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_OUT)
         pinAxisLimitXMax = component.addPin(PinAxisLimitXMax, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_OUT)
         pinAxisLimitZMin = component.addPin(PinAxisLimitZMin, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_OUT)
         pinAxisLimitZMax = component.addPin(PinAxisLimitZMax, HalPinType.HAL_PIN_TYPE_FLOAT, HalPinDir.HAL_PIN_DIR_OUT)
 
-        pinToolChangeToolNo = component.addPin(PinToolChangeToolNo, HalPinType.HAL_PIN_TYPE_S32, HalPinDir.HAL_PIN_DIR_IN)
-        pinToolChangeRequest =
-            component.addPin(PinToolChangeRequest, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinToolChangeToolNo, HalPinType.HAL_PIN_TYPE_S32, HalPinDir.HAL_PIN_DIR_IN)
+        component.addPin(PinToolChangeRequest, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_IN)
         pinToolChangeResponse =
             component.addPin(PinToolChangeResponse, HalPinType.HAL_PIN_TYPE_BIT, HalPinDir.HAL_PIN_DIR_OUT)
 
@@ -112,82 +125,34 @@ class HalRepositoryRemote(
         }
 
     override fun getJoystickStatus(): Flow<JoystickStatus> {
-        fun neutralFlow() = flowOf(JoystickStatus(JoystickStatus.Position.Neutral)).distinctUntilChanged()
-
-        val pinJoyXPlus = pinJoystickXPlus ?: return neutralFlow()
-        val pinJoyXMinus = pinJoystickXMinus ?: return neutralFlow()
-        val pinJoyZPlus = pinJoystickZPlus ?: return neutralFlow()
-        val pinJoyZMinus = pinJoystickZMinus ?: return neutralFlow()
-        val pinJoyRapid = pinJoystickRapid ?: return neutralFlow()
-
-        return combine(
-            pinJoyXPlus.valueFlow(RefreshRate),
-            pinJoyXMinus.valueFlow(RefreshRate),
-            pinJoyZPlus.valueFlow(RefreshRate),
-            pinJoyZMinus.valueFlow(RefreshRate),
-            pinJoyRapid.valueFlow(RefreshRate),
-        ) { xPlus, xMinus, zPlus, zMinus, isRapid ->
-            val isRapidValue = isRapid.bitValue
+        return pinsSnapshotFlow.map { pins ->
+            val isRapid = pins[PinJoystickRapid]?.bitValue == true
             when {
-                xPlus.bitValue -> JoystickStatus(JoystickStatus.Position.XPlus, isRapidValue)
-                xMinus.bitValue -> JoystickStatus(JoystickStatus.Position.XMinus, isRapidValue)
-                zPlus.bitValue -> JoystickStatus(JoystickStatus.Position.ZPlus, isRapidValue)
-                zMinus.bitValue -> JoystickStatus(JoystickStatus.Position.ZMinus, isRapidValue)
+                pins[PinJoystickXPlus]?.bitValue == true -> JoystickStatus(JoystickStatus.Position.XPlus, isRapid)
+                pins[PinJoystickXMinus]?.bitValue == true -> JoystickStatus(JoystickStatus.Position.XMinus, isRapid)
+                pins[PinJoystickZPlus]?.bitValue == true -> JoystickStatus(JoystickStatus.Position.ZPlus, isRapid)
+                pins[PinJoystickZMinus]?.bitValue == true -> JoystickStatus(JoystickStatus.Position.ZMinus, isRapid)
                 else -> JoystickStatus(JoystickStatus.Position.Neutral, false)
             }
         }.distinctUntilChanged()
     }
 
-    private fun HalPin.valueFlow(refreshRate: Long): Flow<HalPinValue> = flow {
-        val request = GetPinValueRequest.newBuilder().setPinName(fullPinName).build()
-        while (true) {
-            emit(linuxCncGrpc.getPinValue(request).value)
-            delay(refreshRate)
-        }
-    }
-
-    private fun HalPin.boolValueFlow(refreshRate: Long): Flow<Boolean> {
-        check(type == HalPinType.HAL_PIN_TYPE_BIT)
-        return valueFlow(refreshRate).map { it.bitValue }
-    }
-
-    private fun HalPin.floatValueFlow(refreshRate: Long): Flow<Float> {
-        check(type == HalPinType.HAL_PIN_TYPE_FLOAT)
-        return valueFlow(refreshRate).map { it.floatValue.toFloat() }
-    }
-
-    private fun HalPin.intValueFlow(refreshRate: Long): Flow<Int> {
-        check(type == HalPinType.HAL_PIN_TYPE_S32)
-        return valueFlow(refreshRate).map { it.s32Value }
-    }
-
     override fun getJoystickPosition(): Flow<JoystickPosition> {
-        fun neutralFlow() = flowOf(JoystickPosition.Neutral).distinctUntilChanged()
-        val pinJoyXPlus = pinJoystickXPlus ?: return neutralFlow()
-        val pinJoyXMinus = pinJoystickXMinus ?: return neutralFlow()
-        val pinJoyZPlus = pinJoystickZPlus ?: return neutralFlow()
-        val pinJoyZMinus = pinJoystickZMinus ?: return neutralFlow()
-
-        return combine(
-            pinJoyXPlus.valueFlow(RefreshRate),
-            pinJoyXMinus.valueFlow(RefreshRate),
-            pinJoyZPlus.valueFlow(RefreshRate),
-            pinJoyZMinus.valueFlow(RefreshRate),
-        ) { xPlus, xMinus, zPlus, zMinus ->
+        return pinsSnapshotFlow.map { pins ->
             when {
-                xPlus.bitValue -> JoystickPosition.XPlus
-                xMinus.bitValue -> JoystickPosition.XMinus
-                zPlus.bitValue -> JoystickPosition.ZPlus
-                zMinus.bitValue -> JoystickPosition.ZMinus
+                pins[PinJoystickXPlus]?.bitValue == true -> JoystickPosition.XPlus
+                pins[PinJoystickXMinus]?.bitValue == true -> JoystickPosition.XMinus
+                pins[PinJoystickZPlus]?.bitValue == true -> JoystickPosition.ZPlus
+                pins[PinJoystickZMinus]?.bitValue == true -> JoystickPosition.ZMinus
                 else -> JoystickPosition.Neutral
             }
         }.distinctUntilChanged()
     }
 
     override fun getJoystickRapidState(): Flow<Boolean> {
-        return pinJoystickRapid?.run {
-            valueFlow(RefreshRate).map { it.bitValue }.distinctUntilChanged()
-        } ?: flowOf(false)
+        return pinsSnapshotFlow
+            .map { pins -> pins[PinJoystickRapid]?.bitValue == true }
+            .distinctUntilChanged()
     }
 
     override fun setPowerFeedingStatus(isActive: Boolean) {
@@ -199,45 +164,55 @@ class HalRepositoryRemote(
     }
 
     override fun getSpindleSwitchStatus(): Flow<SpindleSwitchStatus> {
-        val revIn = pinSpindleSwitchRevIn?.valueFlow(RefreshRate) ?: return flowOf(SpindleSwitchStatus.NEUTRAL)
-        val fwdIn = pinSpindleSwitchFwdIn?.valueFlow(RefreshRate) ?: return flowOf(SpindleSwitchStatus.NEUTRAL)
-        return combine(revIn, fwdIn) { isRev, isFwd ->
+        return pinsSnapshotFlow.map { pins ->
             when {
-                isRev.bitValue -> SpindleSwitchStatus.REV
-                isFwd.bitValue -> SpindleSwitchStatus.FWD
+                pins[PinSpindleSwitchRevIn]?.bitValue == true -> SpindleSwitchStatus.REV
+                pins[PinSpindleSwitchFwdIn]?.bitValue == true -> SpindleSwitchStatus.FWD
                 else -> SpindleSwitchStatus.NEUTRAL
             }
         }.distinctUntilChanged()
     }
 
     override fun getCycleStartStatus(): Flow<Boolean> {
-        return pinCycleStart?.boolValueFlow(RefreshRate)?.distinctUntilChanged() ?: flowOf(false)
+        return pinsSnapshotFlow
+            .map { pins -> pins[PinCycleStart]?.bitValue == true }
+            .distinctUntilChanged()
     }
 
     override fun getCycleStopStatus(): Flow<Boolean> {
-        return pinCycleStop?.boolValueFlow(RefreshRate)?.distinctUntilChanged() ?: flowOf(false)
+        return pinsSnapshotFlow
+            .map { pins -> pins[PinCycleStop]?.bitValue == true }
+            .distinctUntilChanged()
     }
 
     override fun actualSpindleSpeed(): Flow<Float> {
-        return pinSpindleActualRpm?.floatValueFlow(RpmRefreshRate)?.distinctUntilChanged() ?: flowOf(0.0f)
+        return pinsSnapshotFlow
+            .map { pins -> pins[PinSpindleActualRpm]?.floatValue?.toFloat() ?: 0.0f }
+            .distinctUntilChanged()
     }
 
     override fun jogIncrementValue(): Flow<Float> {
-        return pinJogIncrementValue?.floatValueFlow(RefreshRate)?.distinctUntilChanged() ?: flowOf(0.0f)
+        return pinsSnapshotFlow
+            .map { pins -> pins[PinJogIncrement]?.floatValue?.toFloat() ?: 0.0f }
+            .distinctUntilChanged()
     }
 
     override fun getToolChangeRequest(): Flow<Boolean> {
-        return pinToolChangeRequest?.boolValueFlow(RefreshRate)?.distinctUntilChanged() ?: flowOf(false)
+        return pinsSnapshotFlow
+            .map { pins -> pins[PinToolChangeRequest]?.bitValue == true }
+            .distinctUntilChanged()
     }
 
     override fun getToolChangeToolNumber(): Flow<Int> {
-        return pinToolChangeToolNo?.intValueFlow(RefreshRate)?.distinctUntilChanged() ?: flowOf(0)
+        return pinsSnapshotFlow
+            .map { pins -> pins[PinToolChangeToolNo]?.s32Value ?: 0 }
+            .distinctUntilChanged()
     }
 
     override suspend fun setToolChangedResponse() {
-        pinToolChangeResponse?.setPinValue(true)
+        pinToolChangeResponse?.setPinValueSuspend(true)
         delay(100L)
-        pinToolChangeResponse?.setPinValue(false)
+        pinToolChangeResponse?.setPinValueSuspend(false)
     }
 
     override fun setAxisLimitXMin(value: Double) {
@@ -257,11 +232,19 @@ class HalRepositoryRemote(
     }
 
     private fun HalPin.setPinValue(value: Boolean) {
+        runBlocking { setPinValueSuspend(value) }
+    }
+
+    private suspend fun HalPin.setPinValueSuspend(value: Boolean) {
         val request = SetPinValueRequest.newBuilder()
             .setPinName(fullPinName)
             .setValue(HalPinValue.newBuilder().setBitValue(value))
             .build()
-        runBlocking { linuxCncGrpc.setPinValue(request) }
+        try {
+            linuxCncGrpc.setPinValue(request)
+        } catch (e: StatusException) {
+            logger.error(e) { "Failed to set pin $fullPinName=$value: ${e.status}" }
+        }
     }
 
     private fun HalPin.setPinValue(value: Double) {
@@ -269,14 +252,17 @@ class HalRepositoryRemote(
             .setPinName(fullPinName)
             .setValue(HalPinValue.newBuilder().setFloatValue(value))
             .build()
-        runBlocking { linuxCncGrpc.setPinValue(request) }
+        try {
+            runBlocking { linuxCncGrpc.setPinValue(request) }
+        } catch (e: StatusException) {
+            logger.error(e) { "Failed to set pin $fullPinName=$value: ${e.status}" }
+        }
     }
 
     companion object {
-        private val logger = KotlinLogging.logger("HalRepository")
+        private val logger = KotlinLogging.logger("HalRepositoryRemote")
 
-        private const val RefreshRate = 5L
-        private const val RpmRefreshRate = 300L
+        private const val DEFAULT_REFRESH_RATE_MS = 50L
         private const val ComponentName = "weiler-e30"
         private const val PinJoystickXPlus = "joystick-x-plus"
         private const val PinJoystickXMinus = "joystick-x-minus"

@@ -12,6 +12,7 @@ kt_jvm_library(
         "@linuxcnc_proto//:linuxcnc_kt_grpc",
         "@linuxcnc_proto//:linuxcnc_kt_proto",
         "@maven//:io_github_microutils_kotlin_logging_jvm",
+        "@maven//:io_grpc_grpc_api",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",
     ],
@@ -24,6 +25,7 @@ kt_jvm_test(
     test_class = "ro.dragossusi.data.lathehal.remote.HalRepositoryRemoteTest",
     deps = [
         ":remote",
+        "//kotlin/ro/dragossusi/data/lathehal/api",
         "@linuxcnc_proto//:linuxcnc_kt_grpc",
         "@linuxcnc_proto//:linuxcnc_kt_proto",
         "@maven//:io_grpc_grpc_api",

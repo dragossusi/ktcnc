@@ -95,29 +95,47 @@ bazel test //...
 
 ## Run the app
 
-At least while in the development phase, in order to run the app locally, you will need to have LinuxCNC running in the
-background.
-This is because this app uses the same NML channels and reads the memory buffers that LinuxCNC is using to
-interact with the UI.
-That means that any `postgui.hal` files will have to be executed manually.
+The desktop app supports both **Local (JNI)** and **Remote (gRPC + kRPC)** modes. Launching without `--legacy-communication` or `--remote` opens the mode picker UI.
 
-Run the desktop app using Bazel (specify an `.ini` file as an argument):
+### Local mode (JNI, on the LinuxCNC machine)
+
+Ensure LinuxCNC is running in the background (with any `postgui.hal` files executed after startup), then run:
 
 ```shell
-bazel run //kotlin/ro/dragossusi/frontend/app -- configs/sim/axis/lathe.ini
+bazel run //kotlin/ro/dragossusi/frontend/app -- --legacy-communication configs/sim/axis/lathe.ini
 ```
 
-Run the backend RPC server:
+### Remote mode (gRPC + kRPC, networked)
+
+On the LinuxCNC host, start:
+
+1. `linuxcnc-grpc` (default gRPC port `50051`)
+2. The `ktcnc` backend server (default kRPC port `8080`):
+   ```shell
+   KTCNC_INI_FILE=/path/to/lathe.ini bazel run //kotlin/ro/dragossusi/backend/server
+   ```
+   Optional environment variables for the backend server:
+   - `KTCNC_INI_FILE`: LinuxCNC `.ini` file (enables tool table, `.var` parameters, `rs274` G-code parsing, and default program directory)
+   - `KTCNC_PROGRAM_DIR`: Override root directory for `/files`
+   - `KTCNC_DATA_DIR`: Directory for the Room SQLite database (defaults to `~/.ktcnc`)
+
+On the client machine, run:
 
 ```shell
-bazel run //kotlin/ro/dragossusi/backend/server
+bazel run //kotlin/ro/dragossusi/frontend/app -- --remote <host> --grpc-port 50051 --rpc-port 8080
 ```
 
 Other arguments:
 
-| command | description                |
-|---------|----------------------------|
-| tb      | disable system top app bar |
+| Argument | Description |
+| --- | --- |
+| `--legacy-communication` | Use local JNI communication instead of remote gRPC/kRPC |
+| `--remote <host>` | Connect directly to a remote LinuxCNC host |
+| `--grpc-port <port>` | Remote `linuxcnc-grpc` port (default `50051`) |
+| `--rpc-port <port>` | Remote `ktcnc` backend server port (default `8080`) |
+| `-tb`, `--topbar-enabled` | Enable system window top bar |
+| `-ss`, `--screen-size <WxH>` | Window size (default `1024x768`) |
+| `-d`, `--density <float>` | UI density scale (default `1.0`) |
 
 ## Usage
 

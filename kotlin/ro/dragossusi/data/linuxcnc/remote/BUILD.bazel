@@ -15,6 +15,7 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/dispatcher",
         "//kotlin/ro/dragossusi/editor",
         "//kotlin/ro/dragossusi/ktcnc/rpc",
+        "//kotlin/ro/dragossusi/ktcnc/rpc:linuxcnc_files_rpc",
         "@linuxcnc_proto//:linuxcnc_kt_grpc",
         "@linuxcnc_proto//:linuxcnc_kt_proto",
         "@maven//:com_squareup_okio_okio_jvm",
