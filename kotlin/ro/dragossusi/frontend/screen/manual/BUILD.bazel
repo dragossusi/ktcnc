@@ -1,22 +1,24 @@
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
-load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
-
-compose_resources(
-    name = "compose_resources",
-    package_name = "ktcnc.frontend.screen.manual.generated.resources",
-    srcs = glob(["src/commonMain/composeResources/**"]),
-)
 
 kt_jvm_library(
     name = "manual",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"]),
     plugins = [
         "//third_party/kotlin/compose:compose_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",
     ],
     visibility = ["//visibility:public"],
     deps = [
-        ":compose_resources",
+        "//resources/drawable/facing",
+        "//resources/drawable/hwheel",
+        "//resources/drawable/id_chamfer",
+        "//resources/drawable/id_radius",
+        "//resources/drawable/id_turn",
+        "//resources/drawable/od_chamfer",
+        "//resources/drawable/od_radius",
+        "//resources/drawable/od_turn",
+        "//resources/drawable/slotting",
+        "//resources/drawable/threading",
         "//kotlin/ro/dragossusi/frontend/compose",
         "//kotlin/ro/dragossusi/frontend/domain",
         "//kotlin/ro/dragossusi/frontend/listitem",

@@ -16,22 +16,29 @@ fun initializerModule(appConfig: AppConfig) = DI.Module("initializer") {
 
     bindSingleton { StatusWatchInitializer(instance(), instance()) }
 
+    if (appConfig.communication is Communication.Local) {
+        import(LocalInitializerModule)
+    }
+
     bindSingleton("app") {
         val appDirInitializer: AppDirInitializer = instance()
-        val databaseInitializer: Initializer = instance("database")
         val statusWatchInitializer: StatusWatchInitializer = instance()
 
-        val steps = listOfNotNull(
-            appDirInitializer,
-            instance<KtlCncInitializer>().takeIf { appConfig.communication is Communication.Local },
-            databaseInitializer,
-            statusWatchInitializer
-        )
+        val steps = when (appConfig.communication) {
+            Communication.Local -> listOf(
+                appDirInitializer,
+                instance<KtlCncInitializer>(),
+                instance<Initializer>("database"),
+                statusWatchInitializer,
+            )
+            is Communication.Remote -> listOf(
+                appDirInitializer,
+                statusWatchInitializer,
+            )
+        }
 
         SimpleInitializer(*steps.toTypedArray())
     }
-
-    import(LocalInitializerModule)
 }
 
 val LocalInitializerModule = DI.Module("local_initializer") {

@@ -2,11 +2,7 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 kt_jvm_library(
     name = "di",
-    srcs = [
-        "src/commonMain/kotlin/com/mindovercnc/linuxcnc/di/EditorModule.kt",
-        "src/commonMain/kotlin/com/mindovercnc/linuxcnc/di/UseCaseModule.kt",
-        "src/commonMain/kotlin/com/mindovercnc/linuxcnc/di/startupModule.kt",
-    ],
+    srcs = glob(["**/*.kt"]),
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/frontend/domain",

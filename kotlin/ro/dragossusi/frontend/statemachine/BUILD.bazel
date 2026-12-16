@@ -2,7 +2,7 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 kt_jvm_library(
     name = "statemachine",
-    srcs = glob(["src/main/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"]),
     visibility = ["//visibility:public"],
     deps = [
         "@maven//:io_github_nsk90_kstatemachine",

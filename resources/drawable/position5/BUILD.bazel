@@ -1,0 +1,6 @@
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_drawable")
+
+compose_drawable(
+    name = "position5",
+    src = "position5.xml",
+)

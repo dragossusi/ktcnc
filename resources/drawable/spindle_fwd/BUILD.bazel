@@ -1,0 +1,6 @@
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_drawable")
+
+compose_drawable(
+    name = "spindle_fwd",
+    src = "spindle_fwd.xml",
+)

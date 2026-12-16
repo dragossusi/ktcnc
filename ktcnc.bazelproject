@@ -1,5 +1,6 @@
 directories:
   kotlin
+  resources
   third_party
 
 targets:

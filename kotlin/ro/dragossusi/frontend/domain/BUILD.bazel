@@ -2,7 +2,7 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library", "kt_jvm_test")
 
 kt_jvm_library(
     name = "domain",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"], exclude = ["test/**"]),
     plugins = [
         "//third_party/kotlin/compose:compose_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",
@@ -53,7 +53,7 @@ kt_jvm_library(
 kt_jvm_test(
     name = "manual_turning_helper_test",
     size = "small",
-    srcs = ["src/commonTest/kotlin/com/mindovercnc/linuxcnc/domain/ManualTurningHelperTest.kt"],
+    srcs = ["test/com/mindovercnc/linuxcnc/domain/ManualTurningHelperTest.kt"],
     test_class = "com.mindovercnc.linuxcnc.domain.ManualTurningHelperTest",
     deps = [
         ":domain",
@@ -68,7 +68,7 @@ kt_jvm_test(
 kt_jvm_test(
     name = "manual_turning_use_case_test",
     size = "small",
-    srcs = ["src/jvmTest/kotlin/com/mindovercnc/linuxcnc/domain/ManualTurningUseCaseTest.kt"],
+    srcs = ["test/com/mindovercnc/linuxcnc/domain/ManualTurningUseCaseTest.kt"],
     test_class = "com.mindovercnc.linuxcnc.domain.ManualTurningUseCaseTest",
     deps = [
         ":domain",

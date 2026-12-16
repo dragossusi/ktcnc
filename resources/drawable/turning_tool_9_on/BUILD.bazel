@@ -1,0 +1,6 @@
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_drawable")
+
+compose_drawable(
+    name = "turning_tool_9_on",
+    src = "turning_tool_9_on.xml",
+)

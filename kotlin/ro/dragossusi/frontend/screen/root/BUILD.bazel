@@ -4,12 +4,12 @@ load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
 compose_resources(
     name = "compose_resources",
     package_name = "ktcnc.frontend.screen.root.generated.resources",
-    srcs = glob(["src/commonMain/composeResources/**"]),
+    srcs = glob(["composeResources/**"]),
 )
 
 kt_jvm_library(
     name = "root",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"]),
     plugins = [
         "//third_party/kotlin/compose:compose_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",
@@ -17,6 +17,7 @@ kt_jvm_library(
     visibility = ["//visibility:public"],
     deps = [
         ":compose_resources",
+        "//resources/drawable/manual_tab",
         "//kotlin/ro/dragossusi/frontend/compose",
         "//kotlin/ro/dragossusi/frontend/domain",
         "//kotlin/ro/dragossusi/frontend/numpad",

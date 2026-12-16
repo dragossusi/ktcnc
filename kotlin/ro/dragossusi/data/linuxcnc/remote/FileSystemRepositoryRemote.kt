@@ -12,13 +12,14 @@ import ro.dragossusi.ktcnc.rpc.FileSystemService
 
 /** Remote implementation for [FileSystemRepository]. */
 class FileSystemRepositoryRemote(
-    private val httpClient: HttpClient
+    private val httpClient: HttpClient,
+    private val endpoint: RemoteEndpoint,
 ) : FileSystemRepository {
 
     private suspend fun createService() = httpClient.rpc {
         url {
-            host = "localhost"
-            port = 8080
+            host = endpoint.host
+            port = endpoint.rpcPort
         }
         rpcConfig {
             serialization {

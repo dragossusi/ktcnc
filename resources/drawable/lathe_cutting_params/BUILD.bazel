@@ -1,0 +1,6 @@
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_drawable")
+
+compose_drawable(
+    name = "lathe_cutting_params",
+    src = "lathe_cutting_params.png",
+)

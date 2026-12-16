@@ -5,7 +5,7 @@ import okio.Path
 import ro.dragossusi.startup.args.DarkMode
 
 class AppConfig(
-    val iniFile: Path,
+    val iniFile: Path?,
     val communication: Communication,
     val screenSize: DpSize,
     val topBarEnabled: Boolean,

@@ -2,7 +2,7 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 kt_jvm_library(
     name = "conversational",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"]),
     plugins = [
         "//third_party/kotlin/compose:compose_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",

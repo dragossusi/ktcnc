@@ -22,7 +22,6 @@ fun ApplicationScope.CommunicationPickerWindow(
     Window(
         onCloseRequest = this::exitApplication,
         title = "KtCnc",
-        focusable = false,
         undecorated = !startupArgs.topBarEnabled.enabled
     ) {
         val showRemotePicker = remember { mutableStateOf(false) }
@@ -31,9 +30,18 @@ fun ApplicationScope.CommunicationPickerWindow(
             Surface {
                 if (showRemotePicker.value) {
                     RemoteHostPicker(
-                        onHostPick = { host ->
-                            onCommunication(Communication.Remote(host))
+                        onHostPick = { host, grpcPort, rpcPort ->
+                            onCommunication(
+                                Communication.Remote(
+                                    host = host,
+                                    grpcPort = grpcPort,
+                                    rpcPort = rpcPort,
+                                )
+                            )
                         },
+                        initialHost = startupArgs.remoteHost ?: "localhost",
+                        initialGrpcPort = startupArgs.grpcPort,
+                        initialRpcPort = startupArgs.rpcPort,
                         modifier = modifier,
                     )
                 } else {

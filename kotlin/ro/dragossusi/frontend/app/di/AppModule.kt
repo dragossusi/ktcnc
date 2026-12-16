@@ -27,6 +27,7 @@ import ro.dragossusi.data.lathehal.remote.di.LatheHalRemoteDataModule
 import ro.dragossusi.data.lathetools.local.di.ToolsLocalModule
 import ro.dragossusi.data.lathetools.remote.di.ToolsRemoteModule
 import ro.dragossusi.data.linuxcnc.local.di.LinuxcncLegacyDataModule
+import ro.dragossusi.data.linuxcnc.remote.RemoteEndpoint
 import ro.dragossusi.data.linuxcnc.remote.di.LinuxcncRemoteDataModule
 import ro.dragossusi.data.settings.local.di.SettingsLocalModule
 import ro.dragossusi.data.settings.remote.di.SettingsRemoteModule
@@ -45,7 +46,6 @@ val BaseAppModule =
         importAll(
             DispatchersModule,
             EditorModule,
-            databaseModule(),
             DomainModule,
         )
         bindSingleton { StatusWatcher(instance(), instance(), instance()) }
@@ -61,8 +61,12 @@ val SystemModule =
         bindSingleton<Clock> { Clock.System }
     }
 
-val LocalDataModule = DI.Module("local_data") {
+fun localDataModule(iniFile: okio.Path) = DI.Module("local_data") {
     importAll(
+        KtLcncModule,
+        ParseFactoryModule,
+        startupModule(iniFile),
+        databaseModule(),
         LinuxcncLegacyDataModule,
         LatheHalLocalDataModule,
         ToolsLocalModule,
@@ -72,15 +76,21 @@ val LocalDataModule = DI.Module("local_data") {
 }
 
 fun remoteDataModule(remote: Communication.Remote) = DI.Module("remote_data") {
+    bindSingleton { RemoteEndpoint(host = remote.host, rpcPort = remote.rpcPort) }
     bindSingleton<ManagedChannel> {
-        ManagedChannelBuilder.forTarget(remote.host)
+        ManagedChannelBuilder.forTarget(remote.grpcTarget)
             .usePlaintext()
             .build()
+            .also { channel ->
+                Runtime.getRuntime().addShutdownHook(Thread { channel.shutdown() })
+            }
     }
     bindSingleton { LinuxCncGrpcKt.LinuxCncCoroutineStub(instance<ManagedChannel>()) }
     bindSingleton {
         HttpClient(CIO) {
             installKrpc()
+        }.also { client ->
+            Runtime.getRuntime().addShutdownHook(Thread { client.close() })
         }
     }
     importAll(
@@ -95,20 +105,20 @@ fun remoteDataModule(remote: Communication.Remote) = DI.Module("remote_data") {
 fun appDi(appConfig: AppConfig) = DI.Module("app") {
     val dataModule =
         when (val comm = appConfig.communication) {
-            Communication.Local -> LocalDataModule
+            Communication.Local -> {
+                val iniFile = requireNotNull(appConfig.iniFile) {
+                    "INI file path is required for Local communication mode"
+                }
+                localDataModule(iniFile)
+            }
             is Communication.Remote -> remoteDataModule(comm)
         }
 
-    val iniModule = startupModule(appConfig.iniFile)
-
     importAll(
-        KtLcncModule,
-        iniModule,
         BaseAppModule,
         SystemModule,
         CommonDataModule,
         dataModule,
-        ParseFactoryModule,
         initializerModule(appConfig),
     )
 

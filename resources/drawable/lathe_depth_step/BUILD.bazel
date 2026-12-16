@@ -1,0 +1,6 @@
+load("//third_party/kotlin/compose:compose_resources.bzl", "compose_drawable")
+
+compose_drawable(
+    name = "lathe_depth_step",
+    src = "lathe_depth_step.png",
+)

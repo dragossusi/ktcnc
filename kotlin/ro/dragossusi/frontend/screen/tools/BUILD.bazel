@@ -1,22 +1,31 @@
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
-load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
-
-compose_resources(
-    name = "compose_resources",
-    package_name = "ktcnc.frontend.screen.tools.generated.resources",
-    srcs = glob(["src/commonMain/composeResources/**"]),
-)
 
 kt_jvm_library(
     name = "tools",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"]),
     plugins = [
         "//third_party/kotlin/compose:compose_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",
     ],
     visibility = ["//visibility:public"],
     deps = [
-        ":compose_resources",
+        "//resources/drawable/lathe_tool",
+        "//resources/drawable/multifix_boring",
+        "//resources/drawable/multifix_centered",
+        "//resources/drawable/multifix_generic",
+        "//resources/drawable/multifix_parting",
+        "//resources/drawable/position1",
+        "//resources/drawable/position2",
+        "//resources/drawable/position3",
+        "//resources/drawable/position4",
+        "//resources/drawable/position5",
+        "//resources/drawable/position6",
+        "//resources/drawable/position7",
+        "//resources/drawable/position8",
+        "//resources/drawable/position9",
+        "//resources/drawable/spindle_both",
+        "//resources/drawable/spindle_fwd",
+        "//resources/drawable/spindle_rev",
         "//kotlin/ro/dragossusi/frontend/compose",
         "//kotlin/ro/dragossusi/frontend/domain",
         "//kotlin/ro/dragossusi/frontend/listitem",

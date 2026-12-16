@@ -1,7 +1,10 @@
 load("@rules_java//java:defs.bzl", "java_library")
 load("@rules_kotlin//kotlin:core.bzl", "kt_compiler_plugin")
 
-exports_files(["generate_compose_resources.py"])
+exports_files([
+    "generate_compose_drawable.py",
+    "generate_compose_resources.py",
+])
 
 kt_compiler_plugin(
     name = "compose_plugin",

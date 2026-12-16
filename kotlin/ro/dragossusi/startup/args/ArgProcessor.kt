@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
+import kotlinx.cli.optional
 import mu.KotlinLogging
 import okio.FileSystem
 import okio.Path
@@ -29,9 +30,32 @@ class ArgProcessor(private val fileSystem: FileSystem) {
             .option(
                 ArgType.Boolean,
                 fullName = "legacy-communication",
-                description = "Use legacy communication instead of gRPC"
+                description = "Use legacy JNI communication instead of gRPC"
             )
             .default(false)
+
+        val remoteHost by parser
+            .option(
+                ArgType.String,
+                fullName = "remote",
+                description = "Remote host for gRPC/kRPC communication"
+            )
+
+        val grpcPort by parser
+            .option(
+                ArgType.Int,
+                fullName = "grpc-port",
+                description = "Remote gRPC port for linuxcnc-grpc"
+            )
+            .default(50051)
+
+        val rpcPort by parser
+            .option(
+                ArgType.Int,
+                fullName = "rpc-port",
+                description = "Remote kRPC port for ktcnc-server"
+            )
+            .default(8080)
 
         val topBarEnabled by parser
             .option(
@@ -42,7 +66,9 @@ class ArgProcessor(private val fileSystem: FileSystem) {
             )
             .default(false)
 
-        val iniPath by parser.argument(ArgType.String, description = "INI file path to load")
+        val iniPath by parser
+            .argument(ArgType.String, description = "INI file path to load (required for local mode)")
+            .optional()
 
         val sizeString by parser.option(
             ArgType.String,
@@ -60,9 +86,16 @@ class ArgProcessor(private val fileSystem: FileSystem) {
 
         parser.parse(args)
 
-        val iniFile = createIniFile(iniPath.toPath())
-        if (!fileSystem.exists(iniFile)) {
-            throw IllegalArgumentException("$iniPath does not exist")
+        val iniFile = iniPath?.let { path ->
+            val resolved = createIniFile(path.toPath())
+            if (!fileSystem.exists(resolved)) {
+                throw IllegalArgumentException("$path does not exist")
+            }
+            resolved
+        }
+
+        if (legacyCommunication && iniFile == null) {
+            throw IllegalArgumentException("INI file path is required when --legacy-communication is set")
         }
 
         return StartupArgs(
@@ -70,6 +103,9 @@ class ArgProcessor(private val fileSystem: FileSystem) {
             topBarEnabled = TopBarEnabled(topBarEnabled),
             darkMode = darkMode,
             legacyCommunication = legacyCommunication,
+            remoteHost = remoteHost,
+            grpcPort = grpcPort,
+            rpcPort = rpcPort,
             screenSize = sizeFromArg(sizeString),
             density = density
         )

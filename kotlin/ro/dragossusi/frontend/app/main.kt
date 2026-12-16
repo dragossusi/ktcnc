@@ -70,6 +70,15 @@ private fun createAppConfig(startupArgs: StartupArgs): AppConfig? {
     if (startupArgs.legacyCommunication) {
         return startupArgs.toAppConfig(Communication.Local)
     }
+    startupArgs.remoteHost?.let { host ->
+        return startupArgs.toAppConfig(
+            Communication.Remote(
+                host = host,
+                grpcPort = startupArgs.grpcPort,
+                rpcPort = startupArgs.rpcPort,
+            )
+        )
+    }
     return null
 }
 

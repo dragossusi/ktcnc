@@ -2,10 +2,7 @@ load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 
 kt_jvm_library(
     name = "editor",
-    srcs = glob(
-        ["src/commonMain/kotlin/**/*.kt"],
-        exclude = ["src/commonMain/kotlin/editor/FileNameHeader.kt"],
-    ) + ["src/jvmMain/kotlin/editor/FileNameHeader.jvm.kt"],
+    srcs = glob(["**/*.kt"]),
     plugins = ["//third_party/kotlin/compose:compose_plugin"],
     visibility = ["//visibility:public"],
     deps = [

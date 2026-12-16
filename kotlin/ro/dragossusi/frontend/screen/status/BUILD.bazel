@@ -4,12 +4,12 @@ load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
 compose_resources(
     name = "compose_resources",
     package_name = "ktcnc.frontend.screen.status.generated.resources",
-    srcs = glob(["src/commonMain/composeResources/**"]),
+    srcs = glob(["composeResources/**"]),
 )
 
 kt_jvm_library(
     name = "status",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"]),
     plugins = [
         "//third_party/kotlin/compose:compose_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",

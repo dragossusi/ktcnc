@@ -4,16 +4,23 @@ load("//third_party/kotlin/compose:compose_resources.bzl", "compose_resources")
 compose_resources(
     name = "compose_resources",
     package_name = "ktcnc.frontend.compose.generated.resources",
-    srcs = glob(["src/commonMain/composeResources/**"]),
+    srcs = glob(["composeResources/**"]),
 )
 
 kt_jvm_library(
     name = "compose",
-    srcs = glob(["src/commonMain/kotlin/**/*.kt"]),
+    srcs = glob(["**/*.kt"]),
     plugins = ["//third_party/kotlin/compose:compose_plugin"],
     visibility = ["//visibility:public"],
     deps = [
         ":compose_resources",
+        "//resources/drawable/facing_png",
+        "//resources/drawable/id",
+        "//resources/drawable/lathe_depth_step",
+        "//resources/drawable/od",
+        "//resources/drawable/parting",
+        "//resources/drawable/slotting",
+        "//resources/drawable/threading",
         "//kotlin/ro/dragossusi/frontend/actor",
         "//kotlin/ro/dragossusi/frontend/breadcrumb",
         "//kotlin/ro/dragossusi/frontend/canvas",
