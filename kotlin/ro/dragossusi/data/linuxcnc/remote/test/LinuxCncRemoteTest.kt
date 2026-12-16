@@ -19,6 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import ro.dragossusi.data.linuxcnc.api.model.G53AxisLimits
 import ro.dragossusi.dispatcher.NewSingleThreadDispatcher
 import ro.dragossusi.proto.linuxcnc.*
 import ro.dragossusi.proto.linuxcnc.status.CommandResult
@@ -38,6 +39,16 @@ class LinuxCncRemoteTest {
         var mdiResult = CommandResult.COMMAND_RESULT_DONE
         var failMdiWithUnavailable = false
         val receivedTaskModes = mutableListOf<TaskMode>()
+        val iniValues = mutableMapOf<Pair<String, String>, String>()
+
+        override suspend fun getIniValue(request: GetIniValueRequest): GetIniValueResponse {
+            val value = iniValues[request.section to request.key]
+            return if (value != null) {
+                GetIniValueResponse.newBuilder().setFound(true).setValue(value).build()
+            } else {
+                GetIniValueResponse.newBuilder().setFound(false).build()
+            }
+        }
 
         override fun streamStatus(request: StreamStatusRequest): Flow<CncStatus> = flow {
             val attempt = statusStreamAttempts.incrementAndGet()
@@ -142,5 +153,36 @@ class LinuxCncRemoteTest {
 
         fakeService.failMdiWithUnavailable = true
         assertFalse(repo.executeMdiCommand("G0 X0"))
+    }
+
+    @Test
+    fun `IniFileRepositoryRemote loads INI values and toggles custom G53 limits`() = runTest {
+        fakeService.iniValues["DISPLAY" to "PROGRAM_PREFIX"] = "/home/cnc/nc_files"
+        fakeService.iniValues["RS274NGC" to "PARAMETER_FILE"] = "sim.var"
+        fakeService.iniValues["EMCIO" to "TOOL_TABLE"] = "sim.tbl"
+        fakeService.iniValues["JOINT_0" to "MIN_LIMIT"] = "0.0"
+        fakeService.iniValues["JOINT_0" to "MAX_LIMIT"] = "151.0"
+        fakeService.iniValues["JOINT_0" to "HOME"] = "150.0"
+        fakeService.iniValues["JOINT_1" to "MIN_LIMIT"] = "-50.0"
+        fakeService.iniValues["JOINT_1" to "MAX_LIMIT"] = "650.0"
+
+        val stub = LinuxCncGrpcKt.LinuxCncCoroutineStub(channel)
+        val repo = IniFileRepositoryRemote(stub)
+
+        val ini = repo.initialize()
+        assertEquals("/home/cnc/nc_files", ini.programDir.toString())
+        assertEquals("sim.var", ini.parameterFile.toString())
+        assertEquals("sim.tbl", ini.toolTableFile.toString())
+        assertEquals(2, ini.joints.size)
+        assertEquals(151.0, ini.joints[0].maxLimit, 0.001)
+        assertEquals(650.0, ini.joints[1].maxLimit, 0.001)
+
+        assertFalse(repo.isCustomLimitsActive())
+        assertEquals(G53AxisLimits(0.0, 151.0, -50.0, 650.0), repo.getActiveLimits())
+
+        repo.setCustomG53AxisLimits(G53AxisLimits(xMinLimit = 5.0, zMaxLimit = 400.0))
+        repo.toggleCustomLimits()
+        assertTrue(repo.isCustomLimitsActive())
+        assertEquals(G53AxisLimits(5.0, 151.0, -50.0, 400.0), repo.getActiveLimits())
     }
 }

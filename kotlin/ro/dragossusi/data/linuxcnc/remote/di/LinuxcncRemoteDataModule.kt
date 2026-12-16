@@ -10,7 +10,7 @@ val LinuxcncRemoteDataModule = DI.Module("linuxcnc_remote_data") {
     bindSingleton<SystemMessageRepository> {
         SystemMessageRepositoryRemote(instance(), instance())
     }
-    bindSingleton<IniFileRepository> { IniFileRepositoryRemote() }
+    bindSingleton<IniFileRepository> { IniFileRepositoryRemote(instance()) }
 
     bindSingleton<CncCommandRepository> {
         CncCommandRepositoryRemote(instance())
