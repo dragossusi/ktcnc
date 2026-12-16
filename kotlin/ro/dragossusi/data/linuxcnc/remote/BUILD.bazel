@@ -13,6 +13,7 @@ kt_jvm_library(
     deps = [
         "//kotlin/ro/dragossusi/data/linuxcnc/api",
         "//kotlin/ro/dragossusi/dispatcher",
+        "//kotlin/ro/dragossusi/editor",
         "//kotlin/ro/dragossusi/ktcnc/rpc",
         "@linuxcnc_proto//:linuxcnc_kt_grpc",
         "@linuxcnc_proto//:linuxcnc_kt_proto",

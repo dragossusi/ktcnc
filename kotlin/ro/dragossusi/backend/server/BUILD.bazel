@@ -1,15 +1,15 @@
-load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_binary")
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_binary", "kt_jvm_library", "kt_jvm_test")
 
-kt_jvm_binary(
-    name = "server",
-    srcs = glob(["**/*.kt"]),
-    main_class = "ro.dragossusi.ktcnc.server.KtcncServerKt",
+kt_jvm_library(
+    name = "server_lib",
+    srcs = glob(
+        ["**/*.kt"],
+        exclude = ["test/**"],
+    ),
     plugins = [
         "//third_party/kotlin/rpc:rpc_plugin",
         "//third_party/kotlin/serialization:serialization_plugin",
     ],
-    resource_strip_prefix = "kotlin/ro/dragossusi/backend/server/resources",
-    resources = glob(["resources/**"]),
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/backend/database",
@@ -25,5 +25,31 @@ kt_jvm_binary(
         "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_serialization_json_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_krpc_server_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
+    ],
+)
+
+kt_jvm_binary(
+    name = "server",
+    main_class = "ro.dragossusi.ktcnc.server.KtcncServerKt",
+    resource_strip_prefix = "kotlin/ro/dragossusi/backend/server/resources",
+    resources = glob(["resources/**"]),
+    visibility = ["//visibility:public"],
+    runtime_deps = [
+        ":server_lib",
+    ],
+)
+
+kt_jvm_test(
+    name = "file_system_service_test",
+    size = "small",
+    srcs = ["test/FileSystemServiceImplTest.kt"],
+    test_class = "ro.dragossusi.ktcnc.server.service.FileSystemServiceImplTest",
+    deps = [
+        ":server_lib",
+        "//kotlin/ro/dragossusi/ktcnc/rpc",
+        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_test_jvm",
     ],
 )

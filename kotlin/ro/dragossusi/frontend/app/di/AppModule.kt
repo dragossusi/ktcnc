@@ -27,6 +27,7 @@ import ro.dragossusi.data.lathehal.remote.di.LatheHalRemoteDataModule
 import ro.dragossusi.data.lathetools.local.di.ToolsLocalModule
 import ro.dragossusi.data.lathetools.remote.di.ToolsRemoteModule
 import ro.dragossusi.data.linuxcnc.local.di.LinuxcncLegacyDataModule
+import ro.dragossusi.data.linuxcnc.remote.RemoteEditorReader
 import ro.dragossusi.data.linuxcnc.remote.RemoteEndpoint
 import ro.dragossusi.data.linuxcnc.remote.di.LinuxcncRemoteDataModule
 import ro.dragossusi.data.settings.local.di.SettingsLocalModule
@@ -49,9 +50,6 @@ val BaseAppModule =
             DomainModule,
         )
         bindSingleton { StatusWatcher(instance(), instance(), instance()) }
-
-        // TODO change based on platform
-        bindSingleton<EditorReader> { FileEditorReader }
     }
 
 @OptIn(ExperimentalTime::class)
@@ -73,6 +71,7 @@ fun localDataModule(iniFile: okio.Path) = DI.Module("local_data") {
         GCodeLocalModule,
         SettingsLocalModule
     )
+    bindSingleton<EditorReader> { FileEditorReader }
 }
 
 fun remoteDataModule(remote: Communication.Remote) = DI.Module("remote_data") {
@@ -100,6 +99,7 @@ fun remoteDataModule(remote: Communication.Remote) = DI.Module("remote_data") {
         GCodeRemoteModule,
         SettingsRemoteModule,
     )
+    bindSingleton<EditorReader> { RemoteEditorReader(instance()) }
 }
 
 fun appDi(appConfig: AppConfig) = DI.Module("app") {

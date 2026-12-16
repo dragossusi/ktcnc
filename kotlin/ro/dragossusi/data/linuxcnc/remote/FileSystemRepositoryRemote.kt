@@ -1,6 +1,9 @@
 package ro.dragossusi.data.linuxcnc.remote
 
 import io.ktor.client.*
+import io.ktor.http.encodedPath
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.rpc.krpc.ktor.client.rpc
 import kotlinx.rpc.krpc.ktor.client.rpcConfig
 import kotlinx.rpc.krpc.serialization.json.json
@@ -16,32 +19,52 @@ class FileSystemRepositoryRemote(
     private val endpoint: RemoteEndpoint,
 ) : FileSystemRepository {
 
-    private suspend fun createService() = httpClient.rpc {
-        url {
-            host = endpoint.host
-            port = endpoint.rpcPort
-        }
-        rpcConfig {
-            serialization {
-                json()
+    private val mutex = Mutex()
+    private var cachedService: FileSystemService? = null
+
+    private suspend fun getService(): FileSystemService = mutex.withLock {
+        cachedService ?: httpClient.rpc {
+            url {
+                host = endpoint.host
+                port = endpoint.rpcPort
+                encodedPath = "/files"
             }
+            rpcConfig {
+                serialization {
+                    json()
+                }
+            }
+        }.withService<FileSystemService>().also { cachedService = it }
+    }
+
+    private suspend fun <T> withServiceRetry(block: suspend (FileSystemService) -> T): T {
+        return try {
+            block(getService())
+        } catch (e: Exception) {
+            LOG.warn(e) { "kRPC FileSystemService call failed, resetting client and retrying once" }
+            mutex.withLock { cachedService = null }
+            block(getService())
         }
-    }.withService<FileSystemService>()
+    }
 
     override suspend fun getFile(path: String): FileResponse {
-        return createService().getFile(path)
+        return withServiceRetry { it.getFile(path) }
     }
 
     override suspend fun getNcRootAppFile(): FileResponse {
-        return createService().getRoot()
+        return withServiceRetry { it.getRoot() }
     }
 
     override suspend fun getFilesInPath(path: String): List<FileResponse> {
-        return createService().getFilesInPath(path)
+        return withServiceRetry { it.getFilesInPath(path) }
+    }
+
+    suspend fun readFileLines(path: String): List<String> {
+        return withServiceRetry { it.readFileLines(path) }
     }
 
     override suspend fun writeProgramLines(lines: List<String>, programName: String) {
-        LOG.warn { "Invoked writeProgramLines" }
+        withServiceRetry { it.writeProgramLines(lines, programName) }
     }
 
     companion object {

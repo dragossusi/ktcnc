@@ -13,6 +13,8 @@ import ro.dragossusi.ktcnc.server.service.FileSystemServiceImpl
 fun Application.configureRouting() {
     install(Krpc)
 
+    val programRoot = (System.getenv("KTCNC_PROGRAM_DIR")?.takeIf { it.isNotBlank() } ?: "/").toPath()
+
     routing {
         rpc("/files") {
             rpcConfig {
@@ -23,7 +25,7 @@ fun Application.configureRouting() {
 
             registerService<FileSystemService> {
                 FileSystemServiceImpl(
-                    "/".toPath(),
+                    programRoot,
                     FileSystem.SYSTEM,
                 )
             }

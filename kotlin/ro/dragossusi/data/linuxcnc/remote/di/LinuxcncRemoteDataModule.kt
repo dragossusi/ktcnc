@@ -21,5 +21,6 @@ val LinuxcncRemoteDataModule = DI.Module("linuxcnc_remote_data") {
 
     bindSingleton<LinuxCncToolsRepository> { LinuxCncToolsRepositoryRemote() }
     bindSingleton<VarFileRepository> { VarFileRepositoryRemote() }
-    bindSingleton<FileSystemRepository> { FileSystemRepositoryRemote(instance(), instance()) }
+    bindSingleton { FileSystemRepositoryRemote(instance(), instance()) }
+    bindSingleton<FileSystemRepository> { instance<FileSystemRepositoryRemote>() }
 }
