@@ -15,7 +15,7 @@ import ro.dragossusi.proto.linuxcnc.preview.Plane
 import ro.dragossusi.reader.gcode.GCodeCommand
 
 class GCodeUseCase(
-    private val gCodeInterpreterRepository: GCodeInterpreterRepository,
+    private val gCodeInterpreterRepository: GCodeInterpreterRepository? = null,
     private val ioDispatcher: IoDispatcher,
     private val parsers: Map<String, GcodeCommandParser>,
     private val scene2DRepository: Scene2DRepository? = null,
@@ -43,9 +43,10 @@ class GCodeUseCase(
 
     suspend fun getPathElements(file: Path): List<PathElement> =
         withContext(ioDispatcher.dispatcher) {
+            val interpreter = gCodeInterpreterRepository ?: return@withContext emptyList()
             buildList {
                 val scope = GcodeCommandParseScopeImpl()
-                val commands = gCodeInterpreterRepository.parseFile(file)
+                val commands = interpreter.parseFile(file)
                 for (command in commands) {
                     val element = scope.getElement(command)
                     if (element != null) add(element)

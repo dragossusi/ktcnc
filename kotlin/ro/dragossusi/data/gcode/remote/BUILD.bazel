@@ -9,9 +9,6 @@ kt_jvm_library(
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/data/gcode/api",
-        "//kotlin/ro/dragossusi/data/linuxcnc/remote",
-        "//kotlin/ro/dragossusi/ktcnc/rpc:linuxcnc_files_rpc",
-        "//kotlin/ro/dragossusi/reader/gcode",
         "@linuxcnc_proto//:linuxcnc_kt_grpc",
         "@linuxcnc_proto//:linuxcnc_kt_proto",
         "@maven//:com_squareup_okio_okio_jvm",

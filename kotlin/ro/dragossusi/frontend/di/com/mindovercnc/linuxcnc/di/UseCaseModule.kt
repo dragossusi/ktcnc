@@ -169,7 +169,7 @@ val DomainModule =
 
         bindSingleton {
             GCodeUseCase(
-                gCodeInterpreterRepository = instance(),
+                gCodeInterpreterRepository = instanceOrNull(),
                 ioDispatcher = instance(),
                 parsers = gcodeCommandParsers,
                 scene2DRepository = instanceOrNull(),

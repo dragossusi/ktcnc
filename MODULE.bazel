@@ -103,9 +103,10 @@ bazel_dep(name = "rules_kotlin", version = "2.3.20")
 register_toolchains("//:kotlin_toolchain")
 
 bazel_dep(name = "linuxcnc_proto")
-local_path_override(
+git_override(
     module_name = "linuxcnc_proto",
-    path = "/home/dragos/Projects/linuxcnc-proto",
+    commit = "97fc4091781db9b20461ab64cf9f2ffe90aedc81",
+    remote = "https://github.com/dragossusi/linuxcnc-proto.git",
 )
 
 single_version_override(

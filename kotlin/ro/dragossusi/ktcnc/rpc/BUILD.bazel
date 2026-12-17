@@ -64,7 +64,6 @@ kt_jvm_library(
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/data/linuxcnc/api",
-        "//kotlin/ro/dragossusi/reader/gcode",
         "@linuxcnc_proto//:linuxcnc_kt_proto",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_rpc_core_jvm",

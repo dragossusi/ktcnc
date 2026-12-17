@@ -14,8 +14,6 @@ import org.kodein.di.bindSingleton
 import org.kodein.di.direct
 import org.kodein.di.instance
 import ro.dragossusi.backend.database.di.databaseModule
-import ro.dragossusi.data.gcode.api.GCodeInterpreterRepository
-import ro.dragossusi.data.gcode.local.di.GCodeLocalModule
 import ro.dragossusi.data.lathetools.local.di.ToolsLocalModule
 import ro.dragossusi.data.linuxcnc.api.IniFilePath
 import ro.dragossusi.data.linuxcnc.api.LinuxCncToolsRepository
@@ -63,12 +61,6 @@ fun Application.configureRouting() {
             databaseModule(),
             ToolsLocalModule,
         )
-        if (iniPathEnv != null && iniFile != null) {
-            bindSingleton { IniFilePath(iniPathEnv.toPath()) }
-            bindSingleton { ToolFilePath(iniFile.toolTableFile) }
-            bindSingleton { VarFilePath(iniFile.parameterFile) }
-            import(GCodeLocalModule)
-        }
     }.direct
 
     val toolsRepo: LinuxCncToolsRepository? = iniFile?.let {
@@ -76,11 +68,6 @@ fun Application.configureRouting() {
     }
     val varFileRepo: VarFileRepository? = iniFile?.let {
         VarFileRepositoryLocal(ioDispatcher, VarFilePath(it.parameterFile), FileSystem.SYSTEM)
-    }
-    val gCodeRepo: GCodeInterpreterRepository? = if (iniPathEnv != null && iniFile != null) {
-        di.instance()
-    } else {
-        null
     }
 
     routing {
@@ -127,7 +114,6 @@ fun Application.configureRouting() {
                 LinuxCncFilesServiceImpl(
                     toolsRepository = toolsRepo,
                     varFileRepository = varFileRepo,
-                    gCodeInterpreterRepository = gCodeRepo,
                 )
             }
         }
