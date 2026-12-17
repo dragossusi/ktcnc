@@ -8,5 +8,8 @@ data class FeedsAndSpeeds(
     val materialCategory: MaterialCategory,
     val ap: ClosedRange<Double>,
     val fn: ClosedRange<Double>,
-    val vc: ClosedRange<Int>
+    val vc: ClosedRange<Int>,
+    val id: Int? = null,
+    val insertId: Int? = null,
+    val materialId: Int? = null,
 )

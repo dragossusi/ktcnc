@@ -85,7 +85,13 @@ val DomainModule =
             )
         }
 
-        bindSingleton { CuttingInsertUseCase(cuttingInsertsRepository = instance()) }
+        bindSingleton {
+            CuttingInsertUseCase(
+                cuttingInsertsRepository = instance(),
+                feedsAndSpeedsRepository = instance(),
+                workpieceMaterialRepository = instance(),
+            )
+        }
 
         bindSingleton { LatheToolUseCase(latheToolRepository = instance()) }
 

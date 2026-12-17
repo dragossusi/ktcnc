@@ -76,7 +76,11 @@ class AddEditCuttingInsertScreenModel(di: DI, componentContext: ComponentContext
     }
 
     override fun reloadFeedsAndSpeeds() {
-        mutableState.update { it.copy(feedsAndSpeedsList = DummyData.feedsAndSpeeds) }
+        val insertId = state.value.cuttingInsertId ?: return
+        coroutineScope.launch {
+            val entries = cuttingInsertUseCase.getFeedsAndSpeedsForInsert(insertId)
+            mutableState.update { it.copy(feedsAndSpeedsList = entries) }
+        }
     }
 
     override fun applyChanges() {
@@ -116,8 +120,8 @@ class AddEditCuttingInsertScreenModel(di: DI, componentContext: ComponentContext
                 insertClearance = InsertClearance.fromCode(insert.code),
                 toleranceClass = ToleranceClass.fromCode(insert.code),
                 mountingAndChipBreaker = MountingAndChipBreaker.fromCode(insert.code),
-                feedsAndSpeedsList = DummyData.feedsAndSpeeds
             )
         }
+        reloadFeedsAndSpeeds()
     }
 }

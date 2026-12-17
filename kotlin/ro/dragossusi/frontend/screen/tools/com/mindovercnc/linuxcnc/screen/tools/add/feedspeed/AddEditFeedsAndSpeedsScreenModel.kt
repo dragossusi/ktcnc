@@ -1,20 +1,22 @@
 package com.mindovercnc.linuxcnc.screen.tools.add.feedspeed
 
 import com.arkivanov.decompose.ComponentContext
-import com.mindovercnc.linuxcnc.domain.tools.ToolsUseCase
+import com.mindovercnc.linuxcnc.domain.tools.CuttingInsertUseCase
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
-import ro.dragossusi.model.FeedsAndSpeeds
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.kodein.di.DI
 import org.kodein.di.instance
 import org.kodein.di.instanceOrNull
+import ro.dragossusi.model.FeedsAndSpeeds
+import ro.dragossusi.model.MaterialCategory
 
 class AddEditFeedsAndSpeedsScreenModel(di: DI, componentContext: ComponentContext) :
     BaseScreenModel<AddEditFeedsAndSpeedsState>(AddEditFeedsAndSpeedsState(), componentContext),
     AddEditFeedsAndSpeedsComponent {
 
     override val editItem: FeedsAndSpeeds? by di.instanceOrNull()
-    private val toolsUseCase: ToolsUseCase by di.instance()
+    private val cuttingInsertUseCase: CuttingInsertUseCase by di.instance()
 
     override val title: String
         get() =
@@ -52,21 +54,21 @@ class AddEditFeedsAndSpeedsScreenModel(di: DI, componentContext: ComponentContex
     }
 
     override fun applyChanges() {
-        // TODO
-        with(mutableState.value) {
-            //            val insert =
-            //                CuttingInsert(
-            //                    id = cuttingInsertId,
-            //                    madeOf = madeOf!!,
-            //                    code = this.getCodeFromSelection(),
-            //                    tipRadius = tipRadius,
-            //                    tipAngle = tipAngle.toDouble(),
-            //                    size = size
-            //                )
-            //            when (cuttingInsert) {
-            //                null -> toolsUseCase.createCuttingInsert(insert)
-            //                else -> toolsUseCase.updateCuttingInsert(insert)
-            //            }
+        val current = mutableState.value
+        val item = FeedsAndSpeeds(
+            id = editItem?.id,
+            insertId = editItem?.insertId,
+            materialId = editItem?.materialId,
+            materialName = current.materialName.ifBlank {
+                current.materialCategory?.name ?: "Steel"
+            },
+            materialCategory = current.materialCategory ?: MaterialCategory.P,
+            ap = current.minAp..current.maxAp,
+            fn = current.minFn..current.maxFn,
+            vc = current.minVc..current.maxVc,
+        )
+        coroutineScope.launch {
+            cuttingInsertUseCase.saveFeedsAndSpeeds(item)
         }
     }
 
