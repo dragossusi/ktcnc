@@ -101,6 +101,7 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
                 val pathUiState = PathUiState(pathActor)
                 val rulers = turning.programRulers.rescaled(fittedCamera.pixelsPerUnit)
                 currentState.copy(
+                    diagnostics = initialPathActor.diagnostics,
                     visualTurningState =
                     turning.copy(
                         pathUiState = pathUiState,
@@ -197,11 +198,11 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
             .launchIn(coroutineScope)
     }
 
-    override fun zoomOut() = setNewScale { it - 0.25f }
+    override fun zoomOut(pivot: Offset?) = setNewScale(pivot) { it - 0.25f }
 
-    override fun zoomIn() = setNewScale { it + 0.25f }
+    override fun zoomIn(pivot: Offset?) = setNewScale(pivot) { it + 0.25f }
 
-    override fun zoomBy(factor: Float) = setNewScale { it * factor }
+    override fun zoomBy(factor: Float, pivot: Offset?) = setNewScale(pivot) { it * factor }
 
     override fun center() {
         mutableState.update { currentState ->
@@ -290,7 +291,7 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
         activeCodesUseCase.getCodeDescription(activeCode)
     }
 
-    private fun setNewScale(block: (Float) -> Float) {
+    private fun setNewScale(pivot: Offset? = null, block: (Float) -> Float) {
         mutableState.update { currentState ->
             val turning = currentState.visualTurningState
             val newScale = block(turning.scale)
@@ -301,7 +302,10 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
             }
 
             val newPixelsPerUnit = turning.defaultPixelsPerUnit * newScale
-            val zoomedCamera = turning.camera.zoomTo(newPixelsPerUnit)
+            val zoomedCamera = turning.camera.zoomTo(
+                newPixelsPerUnit = newPixelsPerUnit,
+                pivot = pivot ?: turning.camera.viewportCenter(),
+            )
             val pathUiState = turning.pathUiState.rescaled(zoomedCamera.pixelsPerUnit)
             val rulers = turning.programRulers.rescaled(zoomedCamera.pixelsPerUnit)
             currentState.copy(

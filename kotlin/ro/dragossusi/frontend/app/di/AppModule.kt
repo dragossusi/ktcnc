@@ -20,7 +20,6 @@ import org.kodein.di.compose.withDI
 import org.kodein.di.instance
 import ro.dragossusi.backend.database.di.databaseModule
 import ro.dragossusi.data.common.impl.di.CommonDataModule
-import ro.dragossusi.data.gcode.local.di.GCodeLocalModule
 import ro.dragossusi.data.gcode.remote.di.GCodeRemoteModule
 import ro.dragossusi.data.lathehal.local.di.LatheHalLocalDataModule
 import ro.dragossusi.data.lathehal.remote.di.LatheHalRemoteDataModule
@@ -31,6 +30,7 @@ import ro.dragossusi.data.linuxcnc.remote.RemoteEditorReader
 import ro.dragossusi.data.linuxcnc.remote.RemoteEndpoint
 import ro.dragossusi.data.linuxcnc.remote.di.LinuxcncRemoteDataModule
 import ro.dragossusi.data.settings.local.di.SettingsLocalModule
+import ro.dragossusi.data.settings.remote.di.SettingsRemoteModule
 import ro.dragossusi.proto.linuxcnc.LinuxCncGrpcKt
 import ro.dragossusi.dispatcher.DispatchersModule
 import ro.dragossusi.editor.reader.EditorReader
@@ -47,7 +47,6 @@ val BaseAppModule =
             DispatchersModule,
             EditorModule,
             DomainModule,
-            SettingsLocalModule,
         )
         bindSingleton { StatusWatcher(instance(), instance(), instance()) }
     }
@@ -68,7 +67,7 @@ fun localDataModule(iniFile: okio.Path) = DI.Module("local_data") {
         LinuxcncLegacyDataModule,
         LatheHalLocalDataModule,
         ToolsLocalModule,
-        GCodeLocalModule,
+        SettingsLocalModule,
     )
     bindSingleton<EditorReader> { FileEditorReader }
 }
@@ -96,6 +95,7 @@ fun remoteDataModule(remote: Communication.Remote) = DI.Module("remote_data") {
         LatheHalRemoteDataModule,
         ToolsRemoteModule,
         GCodeRemoteModule,
+        SettingsRemoteModule,
     )
     bindSingleton<EditorReader> { RemoteEditorReader(instance()) }
 }

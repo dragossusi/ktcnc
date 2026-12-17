@@ -29,6 +29,7 @@ class CuttingInsertsRepositoryLocal(
     }
 
     private fun CuttingInsert.toEntity() = CuttingInsertEntity(
+        id = id ?: 0,
         madeOf = madeOf,
         code = code,
         tipRadius = tipRadius,

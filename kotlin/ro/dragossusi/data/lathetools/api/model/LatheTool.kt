@@ -5,7 +5,8 @@ import ro.dragossusi.model.TipOrientation
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class LatheTool(val type: ToolType) {
+sealed class LatheTool {
+    abstract val type: ToolType
     abstract val toolId: Int?
     abstract val tipOrientation: TipOrientation
     abstract val spindleDirection: SpindleDirection
@@ -20,7 +21,10 @@ sealed class LatheTool(val type: ToolType) {
         val backAngle: Double,
         override val spindleDirection: SpindleDirection,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.Turning)
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.Turning
+    }
 
     @Serializable
     data class Boring(
@@ -33,7 +37,10 @@ sealed class LatheTool(val type: ToolType) {
         val minBoreDiameter: Double,
         val maxZDepth: Double,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.Boring)
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.Boring
+    }
 
     @Serializable
     data class Drilling(
@@ -42,7 +49,10 @@ sealed class LatheTool(val type: ToolType) {
         val toolDiameter: Double,
         val maxZDepth: Double,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.Drilling) {
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.Drilling
+
         override val tipOrientation: TipOrientation
             get() = TipOrientation.Position7
 
@@ -57,7 +67,10 @@ sealed class LatheTool(val type: ToolType) {
         val toolDiameter: Double,
         val maxZDepth: Double,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.Reaming) {
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.Reaming
+
         override val tipOrientation: TipOrientation
             get() = TipOrientation.Position7
 
@@ -72,7 +85,10 @@ sealed class LatheTool(val type: ToolType) {
         val bladeWidth: Double,
         val maxXDepth: Double,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.Parting) {
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.Parting
+
         override val tipOrientation: TipOrientation
             get() = TipOrientation.Position6
 
@@ -89,7 +105,10 @@ sealed class LatheTool(val type: ToolType) {
         val bladeWidth: Double,
         val maxXDepth: Double,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.Grooving)
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.Grooving
+    }
 
     @Serializable
     data class OdThreading(
@@ -98,7 +117,10 @@ sealed class LatheTool(val type: ToolType) {
         val minPitch: Double,
         val maxPitch: Double,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.OdThreading) {
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.OdThreading
+
         override val tipOrientation: TipOrientation
             get() = TipOrientation.Position6
 
@@ -114,7 +136,10 @@ sealed class LatheTool(val type: ToolType) {
         val maxPitch: Double,
         val maxZDepth: Double? = null,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.IdThreading) {
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.IdThreading
+
         override val tipOrientation: TipOrientation
             get() = TipOrientation.Position8
 
@@ -129,7 +154,10 @@ sealed class LatheTool(val type: ToolType) {
         val bladeWidth: Double,
         val maxZDepth: Double,
         override val secondsUsed: Double = 0.0
-    ) : LatheTool(ToolType.Slotting) {
+    ) : LatheTool() {
+        override val type: ToolType
+            get() = ToolType.Slotting
+
         override val tipOrientation: TipOrientation
             get() = TipOrientation.Position8
 

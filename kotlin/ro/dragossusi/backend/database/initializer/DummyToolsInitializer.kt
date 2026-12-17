@@ -162,8 +162,8 @@ internal class DummyToolsInitializer(private val database: KtcncDatabase, privat
                 category = MaterialCategory.S.name,
             ),
             WorkpieceMaterialEntity(
-                name = "Super Alloy",
-                category = MaterialCategory.S.name,
+                name = "Hardened Steel",
+                category = MaterialCategory.H.name,
             ),
         )
         database.workPieceMaterialDao.insertAll(materials)

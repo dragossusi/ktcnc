@@ -1,9 +1,6 @@
 package com.mindovercnc.linuxcnc.di
 
 import com.mindovercnc.linuxcnc.domain.*
-import com.mindovercnc.linuxcnc.domain.gcode.impl.ArcFeedGcodeCommandParser
-import com.mindovercnc.linuxcnc.domain.gcode.impl.CommentGcodeCommandParser
-import com.mindovercnc.linuxcnc.domain.gcode.impl.StraightGcodeCommandParser
 import com.mindovercnc.linuxcnc.domain.tools.CuttingInsertUseCase
 import com.mindovercnc.linuxcnc.domain.tools.LatheToolUseCase
 import com.mindovercnc.linuxcnc.domain.tools.ToolHolderUseCase
@@ -13,14 +10,6 @@ import org.kodein.di.bindSingleton
 import org.kodein.di.instance
 import org.kodein.di.instanceOrNull
 import kotlin.time.ExperimentalTime
-
-private val gcodeCommandParsers =
-    mapOf(
-        "STRAIGHT_TRAVERSE" to StraightGcodeCommandParser,
-        "STRAIGHT_FEED" to StraightGcodeCommandParser,
-        "ARC_FEED" to ArcFeedGcodeCommandParser,
-        "COMMENT" to CommentGcodeCommandParser
-    )
 
 @OptIn(ExperimentalTime::class)
 val DomainModule =
@@ -169,9 +158,7 @@ val DomainModule =
 
         bindSingleton {
             GCodeUseCase(
-                gCodeInterpreterRepository = instanceOrNull(),
                 ioDispatcher = instance(),
-                parsers = gcodeCommandParsers,
                 scene2DRepository = instanceOrNull(),
             )
         }

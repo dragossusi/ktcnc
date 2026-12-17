@@ -3,6 +3,7 @@ package ro.dragossusi.ktcnc.server.routing
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.rpc.krpc.ktor.server.Krpc
 import kotlinx.rpc.krpc.ktor.server.rpc
 import kotlinx.rpc.krpc.serialization.json.json
@@ -13,6 +14,7 @@ import org.kodein.di.bindProvider
 import org.kodein.di.bindSingleton
 import org.kodein.di.direct
 import org.kodein.di.instance
+import ro.dragossusi.backend.database.KtcncDatabase
 import ro.dragossusi.backend.database.di.databaseModule
 import ro.dragossusi.data.lathetools.local.di.ToolsLocalModule
 import ro.dragossusi.data.linuxcnc.api.IniFilePath
@@ -23,12 +25,16 @@ import ro.dragossusi.data.linuxcnc.api.VarFileRepository
 import ro.dragossusi.data.linuxcnc.local.IniFileRepositoryLocal
 import ro.dragossusi.data.linuxcnc.local.LinuxCncToolsRepositoryLocal
 import ro.dragossusi.data.linuxcnc.local.VarFileRepositoryLocal
+import ro.dragossusi.data.settings.local.di.SettingsLocalModule
 import ro.dragossusi.dispatcher.IoDispatcher
+import ro.dragossusi.initializer.Initializer
 import ro.dragossusi.ktcnc.rpc.FileSystemService
 import ro.dragossusi.ktcnc.rpc.LinuxCncFilesService
+import ro.dragossusi.ktcnc.rpc.SettingsService
 import ro.dragossusi.ktcnc.rpc.ToolsService
 import ro.dragossusi.ktcnc.server.service.FileSystemServiceImpl
 import ro.dragossusi.ktcnc.server.service.LinuxCncFilesServiceImpl
+import ro.dragossusi.ktcnc.server.service.SettingsServiceImpl
 import ro.dragossusi.ktcnc.server.service.ToolsServiceImpl
 
 fun Application.configureRouting() {
@@ -60,8 +66,16 @@ fun Application.configureRouting() {
         importAll(
             databaseModule(),
             ToolsLocalModule,
+            SettingsLocalModule,
         )
     }.direct
+
+    runBlocking {
+        di.instance<Initializer>("database").initialise()
+    }
+    monitor.subscribe(ApplicationStopped) {
+        di.instance<KtcncDatabase>().close()
+    }
 
     val toolsRepo: LinuxCncToolsRepository? = iniFile?.let {
         LinuxCncToolsRepositoryLocal(ioDispatcher, ToolFilePath(it.toolTableFile), FileSystem.SYSTEM)
@@ -69,6 +83,8 @@ fun Application.configureRouting() {
     val varFileRepo: VarFileRepository? = iniFile?.let {
         VarFileRepositoryLocal(ioDispatcher, VarFilePath(it.parameterFile), FileSystem.SYSTEM)
     }
+
+    val settingsService = SettingsServiceImpl(di.instance())
 
     routing {
         rpc("/files") {
@@ -115,6 +131,18 @@ fun Application.configureRouting() {
                     toolsRepository = toolsRepo,
                     varFileRepository = varFileRepo,
                 )
+            }
+        }
+
+        rpc("/settings") {
+            rpcConfig {
+                serialization {
+                    json()
+                }
+            }
+
+            registerService<SettingsService> {
+                settingsService
             }
         }
     }

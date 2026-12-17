@@ -6,9 +6,9 @@ import com.mindovercnc.linuxcnc.domain.model.ActiveCode
 import com.mindovercnc.linuxcnc.screen.AppScreenComponent
 
 interface ProgramLoadedComponent : AppScreenComponent<ProgramLoadedState> {
-    fun zoomOut()
-    fun zoomIn()
-    fun zoomBy(factor: Float)
+    fun zoomOut(pivot: Offset? = null)
+    fun zoomIn(pivot: Offset? = null)
+    fun zoomBy(factor: Float, pivot: Offset? = null)
     fun center()
     fun translate(offset: Offset)
     fun setViewportSize(size: IntSize)

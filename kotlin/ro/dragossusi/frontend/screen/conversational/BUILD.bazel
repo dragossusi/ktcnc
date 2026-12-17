@@ -9,6 +9,8 @@ kt_jvm_library(
     ],
     visibility = ["//visibility:public"],
     deps = [
+        "//kotlin/ro/dragossusi/frontend/actor",
+        "//kotlin/ro/dragossusi/frontend/canvas",
         "//kotlin/ro/dragossusi/frontend/compose",
         "//kotlin/ro/dragossusi/frontend/domain",
         "//kotlin/ro/dragossusi/frontend/listitem",
@@ -22,6 +24,7 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/model/codegen/operation",
         "//third_party/kotlin/compose:compose_desktop",
         "//third_party/kotlin/compose:decompose",
+        "@linuxcnc_proto//:linuxcnc_kt_proto",
         "@maven//:io_github_microutils_kotlin_logging_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",

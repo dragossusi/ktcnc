@@ -12,12 +12,12 @@ class Conversational(val component: ConversationalComponent) :
     RootChild(RootComponent.Config.Conversational) {
     @Composable
     override fun Content(modifier: Modifier) {
-        ConversationalScreenUi(modifier = modifier)
+        ConversationalScreenUi(component = component, modifier = modifier)
     }
 
     @Composable
     override fun Fab(modifier: Modifier) {
-        ConversationalFab(onClick = {})
+        ConversationalFab(onClick = component::refreshPreview)
     }
 
     @Composable

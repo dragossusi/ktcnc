@@ -41,9 +41,9 @@ fun ProgramCanvas(
                     val change = it.changes.first()
                     val zoomIn = change.scrollDelta.y < 0
                     if (zoomIn) {
-                        component.zoomIn()
+                        component.zoomIn(pivot = change.position)
                     } else {
-                        component.zoomOut()
+                        component.zoomOut(pivot = change.position)
                     }
                 }
                 .pointerInput(Unit) {
@@ -55,8 +55,8 @@ fun ProgramCanvas(
         )
         ZoomControls(
             value = state.visualTurningState.scale,
-            onZoomIn = component::zoomIn,
-            onZoomOut = component::zoomOut,
+            onZoomIn = { component.zoomIn() },
+            onZoomOut = { component.zoomOut() },
             zoomInEnabled = state.visualTurningState.canZoomIn,
             zoomOutEnabled = state.visualTurningState.canZoomOut,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)

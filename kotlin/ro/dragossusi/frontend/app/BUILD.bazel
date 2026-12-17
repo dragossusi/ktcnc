@@ -27,7 +27,6 @@ kt_jvm_binary(
         "//kotlin/ro/dragossusi/backend/database",
         "//kotlin/ro/dragossusi/data/common/api",
         "//kotlin/ro/dragossusi/data/common/impl",
-        "//kotlin/ro/dragossusi/data/gcode/local",
         "//kotlin/ro/dragossusi/data/gcode/remote",
         "//kotlin/ro/dragossusi/data/lathehal/local",
         "//kotlin/ro/dragossusi/data/lathehal/remote",

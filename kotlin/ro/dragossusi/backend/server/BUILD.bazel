@@ -17,9 +17,13 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/data/lathetools/local",
         "//kotlin/ro/dragossusi/data/linuxcnc/api",
         "//kotlin/ro/dragossusi/data/linuxcnc/local",
+        "//kotlin/ro/dragossusi/data/settings/api",
+        "//kotlin/ro/dragossusi/data/settings/local",
         "//kotlin/ro/dragossusi/dispatcher",
+        "//kotlin/ro/dragossusi/initializer",
         "//kotlin/ro/dragossusi/ktcnc/rpc",
         "//kotlin/ro/dragossusi/ktcnc/rpc:linuxcnc_files_rpc",
+        "//kotlin/ro/dragossusi/ktcnc/rpc:settings_rpc",
         "//kotlin/ro/dragossusi/ktcnc/rpc:tools_rpc",
         "@maven//:com_squareup_okio_okio_jvm",
         "@maven//:io_ktor_ktor_server_core_jvm",
@@ -59,5 +63,44 @@ kt_jvm_test(
         "@maven//:junit_junit",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_test_jvm",
+    ],
+)
+
+kt_jvm_test(
+    name = "tools_service_test",
+    size = "small",
+    srcs = ["test/ToolsServiceImplTest.kt"],
+    test_class = "ro.dragossusi.ktcnc.server.service.ToolsServiceImplTest",
+    deps = [
+        ":server_lib",
+        "//kotlin/ro/dragossusi/backend/database",
+        "//kotlin/ro/dragossusi/data/lathetools/api",
+        "//kotlin/ro/dragossusi/data/lathetools/local",
+        "//kotlin/ro/dragossusi/initializer",
+        "//kotlin/ro/dragossusi/model",
+        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_test_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json_jvm",
+        "@maven//:org_kodein_di_kodein_di_jvm",
+    ],
+)
+
+kt_jvm_test(
+    name = "settings_service_test",
+    size = "small",
+    srcs = ["test/SettingsServiceImplTest.kt"],
+    test_class = "ro.dragossusi.ktcnc.server.service.SettingsServiceImplTest",
+    deps = [
+        ":server_lib",
+        "//kotlin/ro/dragossusi/data/settings/api",
+        "//kotlin/ro/dragossusi/ktcnc/rpc:settings_rpc",
+        "@maven//:junit_junit",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_test_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_core_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_serialization_json_jvm",
     ],
 )

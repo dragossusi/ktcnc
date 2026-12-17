@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import com.mindovercnc.linuxcnc.canvas.Canvas2DScope
 import com.mindovercnc.linuxcnc.canvas.CanvasActor
 import ro.dragossusi.model.PlaneType
+import ro.dragossusi.proto.linuxcnc.preview.ParseDiagnostic
 import ro.dragossusi.proto.linuxcnc.preview.Scene2D
 import kotlin.math.abs
 
@@ -46,6 +47,9 @@ data class PathActor(
 
     val worldBounds: Rect
         get() = worldCache.worldBounds
+
+    val diagnostics: List<ParseDiagnostic>
+        get() = worldCache.diagnostics
 
     val programData: ProgramData
         get() = ProgramData(

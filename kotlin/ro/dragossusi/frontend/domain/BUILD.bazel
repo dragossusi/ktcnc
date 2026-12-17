@@ -34,7 +34,6 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/model/codegen",
         "//kotlin/ro/dragossusi/model/codegen/geometry",
         "//kotlin/ro/dragossusi/model/codegen/operation",
-        "//kotlin/ro/dragossusi/reader/gcode",
         "//kotlin/ro/dragossusi/startup/args",
         "//third_party/kotlin/compose:compose_desktop",
         "//kotlin/linuxcnc:proto_utils",

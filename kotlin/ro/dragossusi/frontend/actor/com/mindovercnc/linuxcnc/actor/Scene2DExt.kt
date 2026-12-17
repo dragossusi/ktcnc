@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Path
 import ro.dragossusi.proto.linuxcnc.preview.Arc2D
 import ro.dragossusi.proto.linuxcnc.preview.Line2D
 import ro.dragossusi.proto.linuxcnc.preview.MoveType
+import ro.dragossusi.proto.linuxcnc.preview.ParseDiagnostic
 import ro.dragossusi.proto.linuxcnc.preview.PathPrimitive
 import ro.dragossusi.proto.linuxcnc.preview.Scene2D
 
@@ -18,6 +19,7 @@ class WorldPathCache(
     val traversePath: Path,
     val worldBounds: Rect,
     private val primitivesByLine: Map<Int, List<PathPrimitive>> = emptyMap(),
+    val diagnostics: List<ParseDiagnostic> = emptyList(),
 ) {
     fun buildActiveLinePath(lineNumber: Int?): Path {
         if (lineNumber == null) return EmptyPath
@@ -72,6 +74,7 @@ fun Scene2D.toWorldPathCache(): WorldPathCache {
         traversePath = traversePath,
         worldBounds = worldBounds,
         primitivesByLine = byLine,
+        diagnostics = diagnosticsList,
     )
 }
 
