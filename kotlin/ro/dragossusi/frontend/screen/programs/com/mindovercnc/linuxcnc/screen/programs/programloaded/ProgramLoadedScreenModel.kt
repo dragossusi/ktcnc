@@ -1,13 +1,14 @@
 package com.mindovercnc.linuxcnc.screen.programs.programloaded
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import com.arkivanov.decompose.ComponentContext
+import ro.dragossusi.data.common.api.TaskStatusRepository
 import ro.dragossusi.data.linuxcnc.api.IniFileRepository
 import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.editor.impl.EditorLoaderImpl
-import com.mindovercnc.linuxcnc.actor.PathActor
-import com.mindovercnc.linuxcnc.actor.ProgramData
+import com.mindovercnc.linuxcnc.canvas.Camera2D
 import com.mindovercnc.linuxcnc.domain.*
 import com.mindovercnc.linuxcnc.domain.model.ActiveCode
 import com.mindovercnc.linuxcnc.domain.model.PathUiState
@@ -16,8 +17,10 @@ import com.mindovercnc.linuxcnc.screen.BaseScreenModel
 import com.mindovercnc.linuxcnc.screen.programs.programloaded.ui.ToolChangeModel
 import ro.dragossusi.model.MachineLimits
 import editor.EditorState
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,7 +28,6 @@ import okio.Path
 import org.jetbrains.skia.Point
 import org.kodein.di.DI
 import org.kodein.di.instance
-import kotlin.math.min
 
 class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
     BaseScreenModel<ProgramLoadedState>(ProgramLoadedState(), componentContext),
@@ -41,6 +43,7 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
     private val spindleUseCase: SpindleUseCase by di.instance()
     private val feedUseCase: FeedUseCase by di.instance()
     private val iniFileRepository: IniFileRepository by di.instance()
+    private val taskStatusRepository: TaskStatusRepository by di.instance()
     private val manualToolChangeUseCase: ManualToolChangeUseCase by di.instance()
     private val ioDispatcher: IoDispatcher by di.instance()
 
@@ -81,31 +84,53 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
             .launchIn(coroutineScope)
 
         coroutineScope.launch {
-            val pathElements = gCodeUseCase.getPathElements(file)
-            val initialPathActor = PathActor(pathElements)
-            val defaultPixelsPerUnit =
-                calculateDefaultPxPerUnit(
-                    viewportSize = mutableState.value.visualTurningState.viewportSize,
-                    programSize = initialPathActor.programSize,
-                )
-            val pathActor = initialPathActor.rescaled(defaultPixelsPerUnit)
-            val pathUiState = PathUiState(pathActor)
-            mutableState.update {
-                val rulers = it.visualTurningState.programRulers.rescaled(defaultPixelsPerUnit)
-                it.copy(
+            val initialPathActor = gCodeUseCase.getPathActor(file)
+            mutableState.update { currentState ->
+                val turning = currentState.visualTurningState
+                val activeLine = turning.pathUiState.pathActor.activeLine
+                val fittedCamera =
+                    Camera2D.fitBounds(
+                        worldBounds = initialPathActor.worldBounds,
+                        viewportSize = turning.viewportSize,
+                        paddingPx = viewportPadding.toFloat(),
+                    )
+                val pathActor =
+                    initialPathActor
+                        .rescaled(fittedCamera.pixelsPerUnit)
+                        .withActiveLine(activeLine)
+                val pathUiState = PathUiState(pathActor)
+                val rulers = turning.programRulers.rescaled(fittedCamera.pixelsPerUnit)
+                currentState.copy(
                     visualTurningState =
-                    it.visualTurningState.copy(
+                    turning.copy(
                         pathUiState = pathUiState,
                         programRulers = rulers,
-                        defaultPixelsPerUnit = defaultPixelsPerUnit,
-                        translate =
-                        pathUiState.getInitialTranslate(
-                            viewportSize = it.visualTurningState.viewportSize
-                        )
+                        defaultPixelsPerUnit = fittedCamera.pixelsPerUnit,
+                        scale = 1f,
+                        translate = fittedCamera.translate,
                     )
                 )
             }
         }
+
+        taskStatusRepository.taskStatusFlow
+            .map { it.motionLine.takeIf { line -> line > 0 } }
+            .distinctUntilChanged()
+            .onEach { activeLine ->
+                mutableState.update { currentState ->
+                    val updatedPath =
+                        currentState.visualTurningState.pathUiState.withActiveLine(activeLine)
+                    if (updatedPath === currentState.visualTurningState.pathUiState) {
+                        currentState
+                    } else {
+                        currentState.copy(
+                            visualTurningState =
+                            currentState.visualTurningState.copy(pathUiState = updatedPath)
+                        )
+                    }
+                }
+            }
+            .launchIn(coroutineScope)
 
         positionUseCase
             .getToolPosition()
@@ -180,13 +205,23 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
 
     override fun center() {
         mutableState.update { currentState ->
+            val turning = currentState.visualTurningState
+            val fittedCamera =
+                Camera2D.fitBounds(
+                    worldBounds = turning.pathUiState.pathActor.worldBounds,
+                    viewportSize = turning.viewportSize,
+                    paddingPx = viewportPadding.toFloat(),
+                )
+            val pathUiState = turning.pathUiState.rescaled(fittedCamera.pixelsPerUnit)
+            val rulers = turning.programRulers.rescaled(fittedCamera.pixelsPerUnit)
             currentState.copy(
                 visualTurningState =
-                currentState.visualTurningState.copy(
-                    translate =
-                    currentState.visualTurningState.pathUiState.getInitialTranslate(
-                        viewportSize = currentState.visualTurningState.viewportSize
-                    )
+                turning.copy(
+                    defaultPixelsPerUnit = fittedCamera.pixelsPerUnit,
+                    scale = 1f,
+                    translate = fittedCamera.translate,
+                    pathUiState = pathUiState,
+                    programRulers = rulers,
                 )
             )
         }
@@ -194,19 +229,44 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
 
     override fun translate(offset: Offset) {
         mutableState.update {
+            val turning = it.visualTurningState
             it.copy(
                 visualTurningState =
-                it.visualTurningState.copy(
-                    translate = it.visualTurningState.translate.plus(offset)
+                turning.copy(
+                    translate = turning.camera.panBy(offset).translate
                 )
             )
         }
-        // println("Translate: ${mutableState.value.visualTurningState.translate}")
     }
 
     override fun setViewportSize(size: IntSize) {
-        mutableState.update {
-            it.copy(visualTurningState = it.visualTurningState.copy(viewportSize = size))
+        mutableState.update { currentState ->
+            val turning = currentState.visualTurningState
+            val wasEmpty = turning.viewportSize == IntSize.Zero
+            val hasBounds = turning.pathUiState.pathActor.worldBounds != Rect.Zero
+            if (wasEmpty && size.width > 0 && size.height > 0 && hasBounds) {
+                val fittedCamera =
+                    Camera2D.fitBounds(
+                        worldBounds = turning.pathUiState.pathActor.worldBounds,
+                        viewportSize = size,
+                        paddingPx = viewportPadding.toFloat(),
+                    )
+                currentState.copy(
+                    visualTurningState =
+                    turning.copy(
+                        viewportSize = size,
+                        defaultPixelsPerUnit = fittedCamera.pixelsPerUnit,
+                        scale = 1f,
+                        translate = fittedCamera.translate,
+                        pathUiState = turning.pathUiState.rescaled(fittedCamera.pixelsPerUnit),
+                        programRulers = turning.programRulers.rescaled(fittedCamera.pixelsPerUnit),
+                    )
+                )
+            } else {
+                currentState.copy(
+                    visualTurningState = turning.copy(viewportSize = size)
+                )
+            }
         }
     }
 
@@ -232,36 +292,27 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
 
     private fun setNewScale(block: (Float) -> Float) {
         mutableState.update { currentState ->
-            val newScale = block(currentState.visualTurningState.scale)
+            val turning = currentState.visualTurningState
+            val newScale = block(turning.scale)
 
             if (newScale !in ZoomRange) {
                 // don't update if value outside of range
                 return@update currentState
             }
 
-            val scaleDelta = newScale - currentState.visualTurningState.scale
-            val pixelPerUnit = currentState.visualTurningState.defaultPixelsPerUnit * newScale
-            val pathUiState = currentState.visualTurningState.pathUiState.rescaled(pixelPerUnit)
-            val rulers = currentState.visualTurningState.programRulers.rescaled(pixelPerUnit)
+            val newPixelsPerUnit = turning.defaultPixelsPerUnit * newScale
+            val zoomedCamera = turning.camera.zoomTo(newPixelsPerUnit)
+            val pathUiState = turning.pathUiState.rescaled(zoomedCamera.pixelsPerUnit)
+            val rulers = turning.programRulers.rescaled(zoomedCamera.pixelsPerUnit)
             currentState.copy(
                 visualTurningState =
-                currentState.visualTurningState.copy(
+                turning.copy(
                     scale = newScale,
+                    translate = zoomedCamera.translate,
                     pathUiState = pathUiState,
                     programRulers = rulers,
                 )
             )
         }
-    }
-
-    private fun calculateDefaultPxPerUnit(
-        viewportSize: IntSize,
-        programSize: ProgramData.ProgramSize,
-    ): Float {
-        val drawableWidth = viewportSize.width - viewportPadding
-        val drawableHeight = viewportSize.height - viewportPadding
-        val widthRatio = drawableWidth.div(programSize.width)
-        val heightRatio = drawableHeight.div(programSize.height)
-        return min(widthRatio, heightRatio)
     }
 }

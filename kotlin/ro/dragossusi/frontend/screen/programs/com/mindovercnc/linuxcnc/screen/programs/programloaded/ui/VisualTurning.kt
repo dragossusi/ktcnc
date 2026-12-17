@@ -26,7 +26,12 @@ fun VisualTurning(
 //        diameter = 2.5f * state.pixelPerUnit,
 //    )
 
-    val toolActor = remember(state) {
+    val toolActor = remember(
+        state.pixelPerUnit,
+        state.translate,
+        state.toolPosition,
+        state.wcsPosition,
+    ) {
         val insertShape =
             InsertShape.Rhomb(
                 angle = 55,

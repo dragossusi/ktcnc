@@ -11,6 +11,7 @@ import com.mindovercnc.linuxcnc.domain.tools.ToolsUseCase
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton
 import org.kodein.di.instance
+import org.kodein.di.instanceOrNull
 import kotlin.time.ExperimentalTime
 
 private val gcodeCommandParsers =
@@ -170,7 +171,8 @@ val DomainModule =
             GCodeUseCase(
                 gCodeInterpreterRepository = instance(),
                 ioDispatcher = instance(),
-                parsers = gcodeCommandParsers
+                parsers = gcodeCommandParsers,
+                scene2DRepository = instanceOrNull(),
             )
         }
 

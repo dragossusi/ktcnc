@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntSize
 import com.mindovercnc.linuxcnc.actor.*
+import com.mindovercnc.linuxcnc.canvas.Camera2D
 import com.mindovercnc.linuxcnc.canvas.Canvas2DScope
 import com.mindovercnc.linuxcnc.canvas.CanvasActor
 import ro.dragossusi.model.MachineLimits
@@ -38,6 +39,13 @@ data class VisualTurningState(
     val pathUiState: PathUiState = PathUiState(),
 ) {
     val pixelPerUnit: Float = defaultPixelsPerUnit * scale
+
+    val camera: Camera2D
+        get() = Camera2D(
+            pixelsPerUnit = pixelPerUnit,
+            translate = translate,
+            viewportSize = viewportSize,
+        )
 
     val canZoomOut: Boolean
         get() = scale > ZoomRange.start
@@ -73,13 +81,23 @@ data class PathUiState(
 
     fun rescaled(pixelPerUnit: Float) = copy(pathActor = pathActor.rescaled(pixelPerUnit))
 
+    fun withActiveLine(line: Int?): PathUiState {
+        val updated = pathActor.withActiveLine(line)
+        return if (updated === pathActor) this else copy(pathActor = updated)
+    }
+
     override fun Canvas2DScope.drawInto(drawScope: DrawScope) {
         with(pathActor) { drawInto(drawScope) }
         with(axesActor) { drawInto(drawScope) }
     }
 
-    fun getInitialTranslate(viewportSize: IntSize) =
-        pathActor.programData.getInitialTranslate(viewportSize)
+    fun getInitialTranslate(viewportSize: IntSize): Offset {
+        val centerWorld = pathActor.worldBounds.center
+        return Offset(
+            x = viewportSize.width / 2f - centerWorld.x * pathActor.pixelPerUnit,
+            y = viewportSize.height / 2f - centerWorld.y * pathActor.pixelPerUnit,
+        )
+    }
 }
 
 data class ProgramRulers(

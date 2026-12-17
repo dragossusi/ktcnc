@@ -9,5 +9,6 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/frontend/canvas",
         "//kotlin/ro/dragossusi/model",
         "//third_party/kotlin/compose:compose_desktop",
+        "@linuxcnc_proto//:linuxcnc_kt_proto",
     ],
 )
