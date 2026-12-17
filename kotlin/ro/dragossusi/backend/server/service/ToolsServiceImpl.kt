@@ -1,10 +1,12 @@
 package ro.dragossusi.ktcnc.server.service
 
 import ro.dragossusi.data.lathetools.api.CuttingInsertsRepository
+import ro.dragossusi.data.lathetools.api.FeedsAndSpeedsRepository
 import ro.dragossusi.data.lathetools.api.LatheToolRepository
 import ro.dragossusi.data.lathetools.api.ToolHolderRepository
 import ro.dragossusi.data.lathetools.api.WorkpieceMaterialRepository
 import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.FeedsAndSpeedsEntry
 import ro.dragossusi.data.lathetools.api.model.LatheTool
 import ro.dragossusi.data.lathetools.api.model.ToolHolder
 import ro.dragossusi.data.lathetools.api.model.WorkpieceMaterial
@@ -16,6 +18,7 @@ class ToolsServiceImpl(
     private val toolHolderRepository: ToolHolderRepository,
     private val cuttingInsertsRepository: CuttingInsertsRepository,
     private val workpieceMaterialRepository: WorkpieceMaterialRepository,
+    private val feedsAndSpeedsRepository: FeedsAndSpeedsRepository,
 ) : ToolsService {
 
     override suspend fun getLatheTools(): List<LatheTool> =
@@ -62,4 +65,16 @@ class ToolsServiceImpl(
 
     override suspend fun findAllWorkpieceMaterials(): List<WorkpieceMaterial> =
         workpieceMaterialRepository.findAll()
+
+    override suspend fun findAllFeedsAndSpeeds(): List<FeedsAndSpeedsEntry> =
+        feedsAndSpeedsRepository.findAll()
+
+    override suspend fun findFeedsAndSpeedsByInsert(insertId: Int): List<FeedsAndSpeedsEntry> =
+        feedsAndSpeedsRepository.findByInsert(insertId)
+
+    override suspend fun upsertFeedsAndSpeeds(entry: FeedsAndSpeedsEntry) =
+        feedsAndSpeedsRepository.upsert(entry)
+
+    override suspend fun deleteFeedsAndSpeeds(entry: FeedsAndSpeedsEntry) =
+        feedsAndSpeedsRepository.delete(entry)
 }

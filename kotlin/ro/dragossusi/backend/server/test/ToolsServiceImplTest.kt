@@ -20,6 +20,7 @@ import org.kodein.di.instance
 import ro.dragossusi.backend.database.KtcncDatabase
 import ro.dragossusi.backend.database.di.databaseModule
 import ro.dragossusi.data.lathetools.api.model.CuttingInsert
+import ro.dragossusi.data.lathetools.api.model.FeedsAndSpeedsEntry
 import ro.dragossusi.data.lathetools.api.model.LatheTool
 import ro.dragossusi.data.lathetools.api.model.MadeOf
 import ro.dragossusi.data.lathetools.api.model.ToolHolder
@@ -58,6 +59,7 @@ class ToolsServiceImplTest {
             toolHolderRepository = di.instance(),
             cuttingInsertsRepository = di.instance(),
             workpieceMaterialRepository = di.instance(),
+            feedsAndSpeedsRepository = di.instance(),
         )
     }
 
@@ -229,5 +231,54 @@ class ToolsServiceImplTest {
         val materials = service.findAllWorkpieceMaterials()
         assertEquals(1, materials.size)
         assertEquals("Aluminum 6061", materials.single().name)
+    }
+
+    @Test
+    fun `feeds and speeds CRUD and JSON serialization round-trip`() = runTest {
+        service.insertCuttingInsert(
+            CuttingInsert(
+                madeOf = MadeOf.Carbide,
+                code = "CCMT09T304",
+                tipRadius = 0.4,
+                tipAngle = 80.0,
+                size = 9.5,
+            )
+        )
+        service.insertWorkpieceMaterial(WorkpieceMaterial(name = "Steel 1018"))
+        val insertId = service.findAllCuttingInserts().single().id!!
+        val materialId = service.findAllWorkpieceMaterials().single().id!!
+
+        service.upsertFeedsAndSpeeds(
+            FeedsAndSpeedsEntry(
+                insertId = insertId,
+                materialId = materialId,
+                cssMin = 120.0,
+                cssMax = 220.0,
+                feedMin = 0.08,
+                feedMax = 0.25,
+                docMin = 0.2,
+                docMax = 2.5,
+            )
+        )
+
+        val entries = service.findFeedsAndSpeedsByInsert(insertId)
+        assertEquals(1, entries.size)
+        val created = entries.single()
+        assertNotNull(created.id)
+        assertEquals(120.0, created.cssMin, 1e-6)
+
+        // Update existing entry via upsert
+        service.upsertFeedsAndSpeeds(created.copy(cssMax = 260.0))
+        val updated = service.findAllFeedsAndSpeeds().single()
+        assertEquals(created.id, updated.id)
+        assertEquals(260.0, updated.cssMax, 1e-6)
+
+        // Verify JSON serialization round-trip
+        val encoded = Json.encodeToString(updated)
+        val decoded = Json.decodeFromString<FeedsAndSpeedsEntry>(encoded)
+        assertEquals(updated, decoded)
+
+        service.deleteFeedsAndSpeeds(updated)
+        assertTrue(service.findAllFeedsAndSpeeds().isEmpty())
     }
 }

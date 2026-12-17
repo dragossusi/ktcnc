@@ -32,6 +32,7 @@ fun databaseModule() =
             )
         }
         bindProvider { instance<KtcncDatabase>().cuttingInsertDao }
+        bindProvider { instance<KtcncDatabase>().feedsAndSpeedsDao }
         bindProvider { instance<KtcncDatabase>().latheToolDao }
         bindProvider { instance<KtcncDatabase>().toolHolderDao }
         bindProvider { instance<KtcncDatabase>().workPieceMaterialDao }

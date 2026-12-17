@@ -21,7 +21,7 @@ import androidx.room.PrimaryKey
     ]
 )
 data class FeedsAndSpeedsEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     @ColumnInfo("insert_id") val insertId: Int,
     @ColumnInfo("material_id") val materialId: Int,
     @ColumnInfo("css_min") val cssMin: Double,

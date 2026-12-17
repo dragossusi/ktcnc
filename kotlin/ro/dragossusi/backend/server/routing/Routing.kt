@@ -115,6 +115,7 @@ fun Application.configureRouting() {
                     toolHolderRepository = di.instance(),
                     cuttingInsertsRepository = di.instance(),
                     workpieceMaterialRepository = di.instance(),
+                    feedsAndSpeedsRepository = di.instance(),
                 )
             }
         }
