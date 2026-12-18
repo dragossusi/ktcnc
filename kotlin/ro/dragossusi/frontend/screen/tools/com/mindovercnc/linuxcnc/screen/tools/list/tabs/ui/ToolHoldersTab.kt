@@ -1,38 +1,28 @@
 package com.mindovercnc.linuxcnc.screen.tools.list.tabs.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import ro.dragossusi.format.toFixedDigitsString
-import com.mindovercnc.linuxcnc.listitem.LabelWithValue
-import com.mindovercnc.linuxcnc.screen.tools.list.tabs.data.ToolHolderColumn
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.toolholder.HoldersToolsState
 import ro.dragossusi.data.lathetools.api.model.ToolHolder
-import kotlinx.coroutines.CoroutineScope
-import scroll.VerticalScrollbar
-import scroll.draggableScroll
+import ro.dragossusi.format.toFixedDigitsString
 
-private val itemModifier = Modifier.fillMaxWidth()
-
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ToolHoldersContent(
     state: HoldersToolsState,
@@ -40,70 +30,59 @@ fun ToolHoldersContent(
     onDelete: (ToolHolder) -> Unit,
     onLoad: (ToolHolder) -> Unit,
     onEdit: (ToolHolder) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val scope = rememberCoroutineScope()
-
-    Box(modifier = modifier) {
-        val scrollState = rememberLazyListState()
-
-        Table(scrollState, scope, state, onEdit, onDelete, onLoad, onMount, modifier = Modifier.padding(8.dp))
-
-        VerticalScrollbar(Modifier.align(Alignment.CenterEnd).width(30.dp), scrollState)
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun Table(
-    scrollState: LazyListState,
-    scope: CoroutineScope,
-    state: HoldersToolsState,
-    onEdit: (ToolHolder) -> Unit,
-    onDelete: (ToolHolder) -> Unit,
-    onLoad: (ToolHolder) -> Unit,
-    onMount: (ToolHolder) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(shape = RoundedCornerShape(8.dp), shadowElevation = 3.dp, modifier = modifier) {
-        LazyColumn(modifier = Modifier.draggableScroll(scrollState, scope), state = scrollState) {
-            stickyHeader { ToolHolderHeader(modifier = Modifier.height(40.dp)) }
-            itemsIndexed(state.toolHolders) { index, item ->
-                ToolHolderView(
-                    item = item,
-                    isCurrent = item.holderNumber == state.currentTool,
-                    onEditClicked = onEdit,
-                    onDeleteClicked = onDelete,
-                    onLoadClicked = onLoad,
-                    onMountClicked = onMount,
-                    modifier = itemModifier
-                )
-                if (index != state.toolHolders.lastIndex) {
-                    HorizontalDivider()
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxSize(),
+    ) {
+        when {
+            state.isLoading && state.toolHolders.isEmpty() -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularWavyProgressIndicator()
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun ToolHolderHeader(modifier: Modifier = Modifier) {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ToolHolderColumn.entries.forEach {
-                val textModifier =
-                    when (it.size) {
-                        Dp.Unspecified -> Modifier.weight(1f)
-                        else -> Modifier.width(it.size)
+            state.toolHolders.isEmpty() -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Build,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(40.dp),
+                        )
+                        Text(
+                            text = "No tool holders configured",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "Tap + to add a tool holder",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                Text(
-                    modifier = textModifier,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleSmall,
-                    text = it.text
-                )
-                if (it != ToolHolderColumn.entries.last()) {
-                    VerticalDivider(color = Color.LightGray)
+                }
+            }
+            else -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 310.dp),
+                    contentPadding = PaddingValues(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(state.toolHolders, key = { it.holderNumber }) { item ->
+                        ToolHolderCard(
+                            item = item,
+                            isCurrent = item.holderNumber == state.currentTool,
+                            onEditClicked = onEdit,
+                            onDeleteClicked = onDelete,
+                            onLoadClicked = onLoad,
+                        )
+                    }
                 }
             }
         }
@@ -111,89 +90,180 @@ fun ToolHolderHeader(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ToolHolderView(
+private fun ToolHolderCard(
     item: ToolHolder,
     isCurrent: Boolean,
-    onMountClicked: (ToolHolder) -> Unit,
     onEditClicked: (ToolHolder) -> Unit,
     onDeleteClicked: (ToolHolder) -> Unit,
     onLoadClicked: (ToolHolder) -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified
 ) {
-    val nonSelectedModifier = Modifier.height(80.dp)
-    val selectedModifier = nonSelectedModifier.border(BorderStroke(1.dp, Color.Blue))
+    val borderColor =
+        if (isCurrent) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val borderWidth = if (isCurrent) 2.dp else 1.dp
 
-    Surface(modifier = modifier, color = color) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = if (isCurrent) 3.dp else 1.dp,
+        border = BorderStroke(borderWidth, borderColor),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Surface(
+                    color = if (isCurrent) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer
+                    else MaterialTheme.colorScheme.onSecondaryContainer,
+                    shape = CircleShape,
+                ) {
+                    Text(
+                        text = "T${item.holderNumber}",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.type.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (isCurrent) {
+                        Text(
+                            text = "Active in spindle",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilledTonalIconButton(
+                        onClick = { onLoadClicked(item) },
+                        enabled = !isCurrent,
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ExitToApp,
+                            contentDescription = "Load tool",
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    FilledTonalIconButton(
+                        onClick = { onEditClicked(item) },
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = "Edit holder",
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    FilledTonalIconButton(
+                        onClick = { onDeleteClicked(item) },
+                        enabled = !isCurrent,
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = "Delete holder",
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                OffsetPill(
+                    label = "X",
+                    value = item.xOffset?.toFixedDigitsString() ?: "--",
+                    modifier = Modifier.weight(1f),
+                )
+                OffsetPill(
+                    label = "Z",
+                    value = item.zOffset?.toFixedDigitsString() ?: "--",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+            val mounted = item.latheTool
+            if (mounted != null) {
+                LatheToolView(latheTool = mounted)
+            } else {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = "No tool mounted",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "Tap edit to mount a cutter",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OffsetPill(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.small,
+        modifier = modifier,
+    ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = if (isCurrent) selectedModifier else nonSelectedModifier
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                modifier = Modifier.width(ToolHolderColumn.Id.size),
-                text = item.holderNumber.toString(),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelLarge
+                text = "$label Offset",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            VerticalDivider()
             Text(
-                modifier = Modifier.width(ToolHolderColumn.HolderType.size),
-                textAlign = TextAlign.Center,
-                text = item.type.name
+                text = value,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+                ),
             )
-            VerticalDivider()
-            Column(
-                modifier = Modifier.width(ToolHolderColumn.Offsets.size),
-            ) {
-                LabelWithValue("X:", item.xOffset?.toFixedDigitsString() ?: "Not set")
-                LabelWithValue("Z:", item.zOffset?.toFixedDigitsString() ?: "Not set")
-            }
-            VerticalDivider()
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                item.latheTool?.let { LatheToolView(latheTool = it) }
-                    ?: run {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "No tool mounted",
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text(
-                                text = "Tap edit to mount a tool",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-            }
-            VerticalDivider()
-            Row(
-                modifier = Modifier.width(ToolHolderColumn.Actions.size),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                IconButton(modifier = Modifier, onClick = { onEditClicked.invoke(item) }) {
-                    Icon(Icons.Default.Edit, contentDescription = null)
-                }
-                VerticalDivider()
-                IconButton(
-                    modifier = Modifier,
-                    enabled = isCurrent.not(),
-                    onClick = { onDeleteClicked.invoke(item) }
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = null)
-                }
-                VerticalDivider()
-                IconButton(
-                    modifier = Modifier,
-                    enabled = isCurrent.not(),
-                    onClick = { onLoadClicked.invoke(item) }
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null)
-                }
-            }
         }
     }
 }

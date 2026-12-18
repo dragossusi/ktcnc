@@ -8,7 +8,10 @@ import ro.dragossusi.data.linuxcnc.api.model.LinuxCncTool
 import ro.dragossusi.model.TipOrientation
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import okio.FileSystem
+import kotlinx.io.buffered
+import kotlinx.io.files.FileSystem
+import kotlinx.io.readLine
+import kotlinx.io.writeString
 
 /** Implementation for [LinuxCncToolsRepository]. */
 class LinuxCncToolsRepositoryLocal(
@@ -49,9 +52,9 @@ class LinuxCncToolsRepositoryLocal(
     private fun readFile() {
         val newToolList = mutableListOf<LinuxCncTool>()
         toolMap.clear()
-        fileSystem.read(file = toolTableFilePath.file) {
+        fileSystem.source(toolTableFilePath.file).buffered().use { source ->
             while (true) {
-                val line = readUtf8Line() ?: break
+                val line = source.readLine() ?: break
 
                 with(parseToolLine(line)) {
                     newToolList.add(this)
@@ -90,8 +93,8 @@ class LinuxCncToolsRepositoryLocal(
 
     private fun updateToolTableFile() {
         scope.launch {
-            fileSystem.write(toolTableFilePath.file) {
-                toolMap.entries.forEach { line -> writeUtf8(line.value) }
+            fileSystem.sink(toolTableFilePath.file).buffered().use { sink ->
+                toolMap.entries.forEach { line -> sink.writeString(line.value) }
             }
         }
     }

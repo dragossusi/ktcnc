@@ -7,7 +7,7 @@ import io.grpc.StatusException
 import io.grpc.inprocess.InProcessChannelBuilder
 import io.grpc.inprocess.InProcessServerBuilder
 import kotlinx.coroutines.test.runTest
-import okio.Path.Companion.toPath
+import kotlinx.io.files.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -83,7 +83,7 @@ class Scene2DRepositoryRemoteTest {
         val stub = LinuxCncGrpcKt.LinuxCncCoroutineStub(channel)
         val repo = Scene2DRepositoryRemote(stub)
 
-        val fileScene = repo.previewFile("/nc/part.ngc".toPath())
+        val fileScene = repo.previewFile(Path("/nc/part.ngc"))
         assertEquals("/nc/part.ngc", fakeService.lastRequest?.filePath)
         assertEquals(Plane.PLANE_XZ, fileScene.plane)
         assertEquals(1, fileScene.primitivesCount)
@@ -93,7 +93,7 @@ class Scene2DRepositoryRemoteTest {
         assertEquals(Plane.PLANE_XY, contentScene.plane)
 
         fakeService.failWithUnavailable = true
-        val errScene = repo.previewFile("/nc/part.ngc".toPath())
+        val errScene = repo.previewFile(Path("/nc/part.ngc"))
         assertEquals(0, errScene.primitivesCount)
         assertEquals(1, errScene.diagnosticsCount)
         assertTrue(errScene.diagnosticsList[0].isError)

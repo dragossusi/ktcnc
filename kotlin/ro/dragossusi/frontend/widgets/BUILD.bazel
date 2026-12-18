@@ -7,6 +7,7 @@ kt_jvm_library(
     visibility = ["//visibility:public"],
     deps = [
         "//kotlin/ro/dragossusi/frontend/numpad",
+        "//kotlin/ro/dragossusi/frontend/splitpane",
         "//kotlin/ro/dragossusi/format",
         "//kotlin/ro/dragossusi/model",
         "//third_party/kotlin/compose:compose_desktop",

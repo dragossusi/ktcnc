@@ -92,29 +92,29 @@ private fun LazyGridScope.materialCodesHeader(materialCodes: List<MaterialFeedsS
 
 private fun LazyGridScope.materialCodesContent(materialCodes: List<MaterialFeedsSpeeds>) {
     item {
-        Divider(modifier = Modifier.fillMaxWidth())
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         HeaderCell(title = "Ap", subhead = "(mm)", modifier = cellModifier.fillMaxWidth())
     }
     items(materialCodes) { materialCode ->
-        Divider(modifier = Modifier.fillMaxWidth())
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         ClosedRangeCell(materialCode.ap)
     }
 
     item {
-        Divider(modifier = Modifier.fillMaxWidth())
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         HeaderCell(title = "Fn", subhead = "(mm/rev)", modifier = cellModifier.fillMaxWidth())
     }
     items(materialCodes) { materialCode ->
-        Divider(modifier = Modifier.fillMaxWidth())
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         ClosedRangeCell(materialCode.fn)
     }
 
     item {
-        Divider(modifier = Modifier.fillMaxWidth())
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         HeaderCell(title = "Vc", subhead = "(m/min)", modifier = cellModifier.fillMaxWidth())
     }
     items(materialCodes) { materialCode ->
-        Divider(modifier = Modifier.fillMaxWidth())
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
         ClosedRangeCell(materialCode.vc)
     }
 }

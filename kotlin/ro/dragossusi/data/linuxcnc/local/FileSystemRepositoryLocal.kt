@@ -1,12 +1,13 @@
 package ro.dragossusi.data.linuxcnc.local
 
+import kotlinx.io.buffered
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
+import kotlinx.io.writeString
 import ro.dragossusi.data.linuxcnc.api.FileSystemRepository
 import ro.dragossusi.dispatcher.IoDispatcher
-import ro.dragossusi.model.extension
-import okio.FileSystem
-import okio.Path
-import okio.Path.Companion.toPath
 import ro.dragossusi.ktcnc.rpc.FileResponse
+import ro.dragossusi.model.extension
 
 /** Implementation for [FileSystemRepository]. */
 class FileSystemRepositoryLocal(
@@ -20,46 +21,47 @@ class FileSystemRepositoryLocal(
     }
 
     override suspend fun getFile(path: String): FileResponse {
-        return path.toPath().toFileResponse()
+        return Path(path).toFileResponse()
     }
 
     override suspend fun getFilesInPath(path: String): List<FileResponse> {
         return fileSystem
-            .list(path.toPath())
+            .list(Path(path))
             .filter { it.isDisplayable() }
             .map { item ->
-                val metadata = fileSystem.metadata(item)
+                val metadata = fileSystem.metadataOrNull(item)
                 FileResponse(
                     name = item.name,
-                    isDirectory = metadata.isDirectory,
+                    isDirectory = metadata?.isDirectory == true,
                     path = item.toString()
                 )
             }
     }
 
     override suspend fun writeProgramLines(lines: List<String>, programName: String) {
-        val conversationalFolder = ncProgramsDir.div("conversational")
+        val conversationalFolder = Path(ncProgramsDir, "conversational")
         if (!fileSystem.exists(conversationalFolder)) {
-            fileSystem.createDirectory(conversationalFolder)
+            fileSystem.createDirectories(conversationalFolder)
         }
-        val programFile = conversationalFolder.div(programName)
+        val programFile = Path(conversationalFolder, programName)
 
-        fileSystem.write(programFile) { lines.forEach { line -> writeUtf8(line) } }
+        fileSystem.sink(programFile).buffered().use { sink ->
+            lines.forEach { line -> sink.writeString(line) }
+        }
     }
 
     private fun Path.toFileResponse(): FileResponse {
-        val metadata = fileSystem.metadata(this)
+        val metadata = fileSystem.metadataOrNull(this)
         return FileResponse(
             name = name,
-            isDirectory = metadata.isDirectory,
+            isDirectory = metadata?.isDirectory == true,
             path = toString()
         )
     }
 
     private fun Path.isDisplayable(): Boolean {
-        val metadata = fileSystem.metadata(this)
-        // todo change to real implementation
-        val isHidden = false // toFile().isHidden
+        val metadata = fileSystem.metadataOrNull(this) ?: return false
+        val isHidden = name.startsWith(".")
         return if (metadata.isDirectory) {
             !isHidden
         } else {

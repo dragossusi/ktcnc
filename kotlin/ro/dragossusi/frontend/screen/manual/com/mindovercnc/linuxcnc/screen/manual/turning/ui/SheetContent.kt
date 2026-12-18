@@ -1,16 +1,16 @@
 package com.mindovercnc.linuxcnc.screen.manual.turning.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ro.dragossusi.model.WcsOffset
-import ro.dragossusi.model.WcsUiModel
-import kotlinx.coroutines.delay
+import com.mindovercnc.linuxcnc.widgets.ExpressivePanelHeader
 import kotlinx.coroutines.launch
+import ro.dragossusi.model.WcsUiModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -18,34 +18,36 @@ internal fun ManualTurningSheet(
     sheetState: SheetState,
     wcsUiModel: WcsUiModel,
     onOffsetClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
 
-    val wcsOffsets: List<WcsOffset> = wcsUiModel.wcsOffsets
-    val selected = wcsUiModel.selected
-
-    Column(modifier.padding(top = 16.dp).wrapContentHeight()) {
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-            text = "Workpiece Coordinate Systems",
-            style = MaterialTheme.typography.headlineSmall,
-            color = LocalContentColor.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ExpressivePanelHeader(
+            icon = Icons.Rounded.MyLocation,
+            title = "Workpiece Coordinate Systems",
+            badge = wcsUiModel.selected?.coordinateSystem,
         )
-        Spacer(modifier = Modifier.height(24.dp))
-
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
         WcsOffsetsView(
-            wcsOffsets = wcsOffsets,
-            selected = selected,
-            contentPadding = PaddingValues(8.dp),
-            onOffsetClick = {
-                onOffsetClick.invoke(it)
+            wcsOffsets = wcsUiModel.wcsOffsets,
+            selected = wcsUiModel.selected,
+            contentPadding = PaddingValues(vertical = 4.dp),
+            onOffsetClick = { selectedWcs ->
+                onOffsetClick(selectedWcs)
                 scope.launch {
-                    delay(500)
                     sheetState.hide()
                 }
-            }
+            },
         )
     }
 }

@@ -1,33 +1,25 @@
 package com.mindovercnc.linuxcnc.screen.tools.list.tabs.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import ro.dragossusi.format.toFixedDigitsString
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.cuttinginsert.CuttingInsertState
-import com.mindovercnc.linuxcnc.screen.tools.list.tabs.data.CuttingInsertsColumns
 import ro.dragossusi.data.lathetools.api.model.CuttingInsert
-import androidx.compose.material3.VerticalDivider
-import scroll.VerticalScrollbar
-import scroll.draggableScroll
+import ro.dragossusi.format.toFixedDigitsString
 
-private val itemModifier = Modifier.fillMaxWidth()
-
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CuttingInsertsContent(
     state: CuttingInsertState,
@@ -35,131 +27,145 @@ fun CuttingInsertsContent(
     onDelete: (CuttingInsert) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
-
-    Box(modifier = modifier) {
-        val scrollState = rememberLazyListState()
-
-        LazyColumn(modifier = Modifier.draggableScroll(scrollState, scope), state = scrollState) {
-            stickyHeader { CuttingInsertHeader(modifier = Modifier.height(40.dp)) }
-            itemsIndexed(state.cuttingInserts) { index, item ->
-                Surface(
-                    // color = gridRowColorFor(index)
-                    ) {
-                    CuttingInsertView(
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxSize(),
+    ) {
+        if (state.cuttingInserts.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = "No cutting inserts yet — tap + to add one",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 270.dp),
+                contentPadding = PaddingValues(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                itemsIndexed(state.cuttingInserts, key = { idx, item -> item.id ?: idx }) { index, item ->
+                    CuttingInsertCard(
                         index = index,
                         item = item,
                         onEditClicked = onEdit,
                         onDeleteClicked = onDelete,
-                        modifier = itemModifier
                     )
                 }
-                Divider(color = Color.LightGray, thickness = 0.5.dp)
-            }
-        }
-
-        VerticalScrollbar(Modifier.align(Alignment.CenterEnd).width(30.dp), scrollState)
-    }
-}
-
-@Composable
-private fun CuttingInsertHeader(modifier: Modifier = Modifier) {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-            CuttingInsertsColumns.entries.forEach {
-                val textModifier =
-                    when (it.size) {
-                        Dp.Unspecified -> Modifier.weight(1f)
-                        else -> Modifier.width(it.size)
-                    }
-                Text(
-                    modifier = textModifier,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleSmall,
-                    text = it.text
-                )
-                if (it != CuttingInsertsColumns.entries.last()) {
-                    VerticalDivider(color = Color.LightGray)
-                }
             }
         }
     }
 }
 
 @Composable
-private fun CuttingInsertView(
+private fun CuttingInsertCard(
     index: Int,
     item: CuttingInsert,
     onEditClicked: (CuttingInsert) -> Unit,
     onDeleteClicked: (CuttingInsert) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = modifier.height(60.dp)
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        modifier = modifier.fillMaxWidth(),
     ) {
-        Text(
-            modifier = Modifier.width(CuttingInsertsColumns.Id.size),
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            text = (index + 1).toString()
-        )
-        VerticalDivider()
-        Text(
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            text = item.madeOf.toString()
-        )
-        VerticalDivider()
-        Text(
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            text = item.code ?: "--"
-        )
-        VerticalDivider()
-        Text(
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-            text = item.tipRadius.toFixedDigitsString(1),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        VerticalDivider()
-        Text(
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-            text = "${item.tipAngle.toFixedDigitsString(0)}°",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        VerticalDivider()
-        Text(
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Center,
-            text = item.size.toFixedDigitsString(1),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        VerticalDivider()
-        Text(
-            modifier = Modifier.width(CuttingInsertsColumns.Materials.size),
-            textAlign = TextAlign.Center,
-            text = "Materials here",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        VerticalDivider()
-        Row(
-            modifier = Modifier.width(CuttingInsertsColumns.Actions.size),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            IconButton(modifier = Modifier, onClick = { onEditClicked.invoke(item) }) {
-                Icon(Icons.Default.Edit, contentDescription = null)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    shape = CircleShape,
+                ) {
+                    Text(
+                        text = "#${item.id ?: (index + 1)}",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.code ?: "Custom Insert",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                    )
+                    Text(
+                        text = item.madeOf.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                FilledTonalIconButton(
+                    onClick = { onEditClicked(item) },
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = "Edit insert", modifier = Modifier.size(18.dp))
+                }
+                FilledTonalIconButton(
+                    onClick = { onDeleteClicked(item) },
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = "Delete insert", modifier = Modifier.size(18.dp))
+                }
             }
-            VerticalDivider()
-            IconButton(modifier = Modifier, onClick = { onDeleteClicked.invoke(item) }) {
-                Icon(Icons.Default.Delete, contentDescription = null)
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                InsertMetricChip("Radius", "R${item.tipRadius.toFixedDigitsString(1)}", Modifier.weight(1f))
+                InsertMetricChip("Angle", "${item.tipAngle.toFixedDigitsString(0)}°", Modifier.weight(1f))
+                InsertMetricChip("Size", item.size.toFixedDigitsString(1), Modifier.weight(1f))
             }
+        }
+    }
+}
+
+@Composable
+private fun InsertMetricChip(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.small,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+                ),
+            )
         }
     }
 }

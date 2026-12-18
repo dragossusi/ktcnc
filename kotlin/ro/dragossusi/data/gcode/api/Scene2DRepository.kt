@@ -1,6 +1,6 @@
 package ro.dragossusi.data.gcode.api
 
-import okio.Path
+import kotlinx.io.files.Path
 import ro.dragossusi.proto.linuxcnc.preview.Plane
 import ro.dragossusi.proto.linuxcnc.preview.Scene2D
 

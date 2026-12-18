@@ -12,7 +12,9 @@ import io.grpc.ManagedChannelBuilder
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import kotlinx.rpc.krpc.ktor.client.installKrpc
-import okio.FileSystem
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
 import org.kodein.di.DI
 import org.kodein.di.bindProvider
 import org.kodein.di.bindSingleton
@@ -54,11 +56,11 @@ val BaseAppModule =
 @OptIn(ExperimentalTime::class)
 val SystemModule =
     DI.Module("system") {
-        bindSingleton { FileSystem.SYSTEM }
+        bindSingleton<FileSystem> { SystemFileSystem }
         bindSingleton<Clock> { Clock.System }
     }
 
-fun localDataModule(iniFile: okio.Path) = DI.Module("local_data") {
+fun localDataModule(iniFile: Path) = DI.Module("local_data") {
     importAll(
         KtLcncModule,
         ParseFactoryModule,

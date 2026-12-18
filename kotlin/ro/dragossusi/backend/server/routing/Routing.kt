@@ -7,8 +7,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.rpc.krpc.ktor.server.Krpc
 import kotlinx.rpc.krpc.ktor.server.rpc
 import kotlinx.rpc.krpc.serialization.json.json
-import okio.FileSystem
-import okio.Path.Companion.toPath
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
 import org.kodein.di.DI
 import org.kodein.di.bindProvider
 import org.kodein.di.bindSingleton
@@ -43,21 +43,23 @@ fun Application.configureRouting() {
     val iniPathEnv = System.getenv("KTCNC_INI_FILE")?.takeIf { it.isNotBlank() }
     val ioDispatcher = IoDispatcher(Dispatchers.IO)
 
-    val iniRepository = iniPathEnv?.let { IniFileRepositoryLocal(IniFilePath(it.toPath())) }
+    val iniRepository = iniPathEnv?.let { IniFileRepositoryLocal(IniFilePath(Path(it))) }
     val iniFile = iniRepository?.getIniFile()
 
-    val programRoot = (
-        System.getenv("KTCNC_PROGRAM_DIR")?.takeIf { it.isNotBlank() }?.toPath()
+    val rawProgramRoot = (
+        System.getenv("KTCNC_PROGRAM_DIR")?.takeIf { it.isNotBlank() }?.let { Path(it) }
             ?: iniFile?.programDir
-            ?: "/".toPath()
+            ?: Path("/")
         )
-    val dataDir = (
+    val programRoot =
+        runCatching { SystemFileSystem.resolve(rawProgramRoot) }.getOrDefault(rawProgramRoot)
+    val dataDir = Path(
         System.getenv("KTCNC_DATA_DIR")?.takeIf { it.isNotBlank() }
             ?: (System.getProperty("user.home") + "/.ktcnc")
-        ).toPath()
+    )
 
-    if (!FileSystem.SYSTEM.exists(dataDir)) {
-        FileSystem.SYSTEM.createDirectories(dataDir)
+    if (!SystemFileSystem.exists(dataDir)) {
+        SystemFileSystem.createDirectories(dataDir)
     }
 
     val di = DI {
@@ -78,10 +80,10 @@ fun Application.configureRouting() {
     }
 
     val toolsRepo: LinuxCncToolsRepository? = iniFile?.let {
-        LinuxCncToolsRepositoryLocal(ioDispatcher, ToolFilePath(it.toolTableFile), FileSystem.SYSTEM)
+        LinuxCncToolsRepositoryLocal(ioDispatcher, ToolFilePath(it.toolTableFile), SystemFileSystem)
     }
     val varFileRepo: VarFileRepository? = iniFile?.let {
-        VarFileRepositoryLocal(ioDispatcher, VarFilePath(it.parameterFile), FileSystem.SYSTEM)
+        VarFileRepositoryLocal(ioDispatcher, VarFilePath(it.parameterFile), SystemFileSystem)
     }
 
     val settingsService = SettingsServiceImpl(di.instance())
@@ -97,7 +99,7 @@ fun Application.configureRouting() {
             registerService<FileSystemService> {
                 FileSystemServiceImpl(
                     programRoot,
-                    FileSystem.SYSTEM,
+                    SystemFileSystem,
                 )
             }
         }

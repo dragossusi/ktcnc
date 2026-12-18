@@ -7,7 +7,7 @@ import com.mindovercnc.linuxcnc.screen.programs.programloaded.ui.ToolChangeModel
 import ro.dragossusi.model.PositionModel
 import ro.dragossusi.proto.linuxcnc.preview.ParseDiagnostic
 import editor.EditorState
-import okio.Path
+import kotlinx.io.files.Path
 
 data class ProgramLoadedState(
     val editorState: EditorState? = null,

@@ -55,7 +55,10 @@ fun FeedsAndSpeedsTable(
                     onEditClicked = onEdit,
                     onDeleteClicked = onDelete
                 )
-                Divider(color = Color.LightGray, thickness = 0.5.dp)
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 0.5.dp,
+                )
             }
         }
 

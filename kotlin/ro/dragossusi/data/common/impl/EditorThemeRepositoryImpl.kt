@@ -3,7 +3,7 @@ package ro.dragossusi.data.common.impl
 import ro.dragossusi.editor.EditorTheme
 import ro.dragossusi.editor.EditorThemeLoader
 import ro.dragossusi.data.common.api.EditorThemeRepository
-import okio.Path
+import kotlinx.io.files.Path
 
 /** Implementation for [EditorThemeRepository]. */
 class EditorThemeRepositoryImpl(
@@ -11,9 +11,9 @@ class EditorThemeRepositoryImpl(
     private val editorThemeLoader: EditorThemeLoader
 ) : EditorThemeRepository {
 
-    private val editorDir = appDir.div("editor")
+    private val editorDir = Path(appDir, "editor")
 
     override suspend fun getEditorTheme(): EditorTheme? {
-        return editorThemeLoader.load(editorDir.div("theme"))
+        return editorThemeLoader.load(Path(editorDir, "theme"))
     }
 }

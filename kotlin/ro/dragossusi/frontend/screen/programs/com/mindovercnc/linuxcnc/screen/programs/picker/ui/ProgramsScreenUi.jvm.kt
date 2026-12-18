@@ -12,10 +12,9 @@ import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.DragData
 import androidx.compose.ui.draganddrop.dragData
 import androidx.compose.ui.unit.dp
+import kotlinx.io.files.Path
 import java.net.URI
 import kotlin.io.path.toPath
-import okio.Path
-import okio.Path.Companion.toOkioPath
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -41,7 +40,7 @@ internal fun Modifier.programFileDropTarget(onFileDropped: (Path) -> Unit): Modi
                         val dragData = (event.dragData() as? DragData.FilesList) ?: return false
                         val files = dragData.readFiles()
                         val file = files.singleOrNull() ?: return false
-                        onFileDropped(URI(file).toPath().toOkioPath())
+                        onFileDropped(Path(URI(file).toPath().toString()))
                         return true
                     }
                 },

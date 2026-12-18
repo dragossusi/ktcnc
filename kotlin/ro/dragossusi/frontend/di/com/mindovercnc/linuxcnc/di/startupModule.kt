@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.di
 
 import ro.dragossusi.data.linuxcnc.api.IniFilePath
-import okio.Path
+import kotlinx.io.files.Path
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton
 

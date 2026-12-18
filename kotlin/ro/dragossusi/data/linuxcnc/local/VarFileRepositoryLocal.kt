@@ -6,7 +6,9 @@ import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.dispatcher.createScope
 import ro.dragossusi.data.linuxcnc.api.model.ParametersState
 import kotlinx.coroutines.flow.*
-import okio.FileSystem
+import kotlinx.io.buffered
+import kotlinx.io.files.FileSystem
+import kotlinx.io.readLine
 import ro.dragossusi.proto.linuxcnc.status.Position
 
 const val numCoordinateSystems = 9
@@ -56,9 +58,9 @@ constructor(
 
     private fun getParametersState(varFilePath: VarFilePath): ParametersState {
         val builder = ParametersStateBuilder()
-        fileSystem.read(varFilePath.file) {
+        fileSystem.source(varFilePath.file).buffered().use { source ->
             while (true) {
-                val aLine = readUtf8Line() ?: break
+                val aLine = source.readLine() ?: break
                 with(aLine.split("\t")) {
                     val parsedLine = ParsedLine(this[0].toInt(), this[1].toDouble())
                     when (parsedLine.paramNumber) {

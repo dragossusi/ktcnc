@@ -3,7 +3,7 @@ package ro.dragossusi.ktcnc.server.service
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import okio.Path.Companion.toOkioPath
+import kotlinx.io.files.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,7 +43,7 @@ class ToolsServiceImplTest {
 
     @Before
     fun setUp() {
-        val dir = tempFolder.newFolder("ktcnc-test-db").toOkioPath()
+        val dir = Path(tempFolder.newFolder("ktcnc-test-db").path)
         val di = DI {
             bindProvider(tag = "app_dir") { dir }
             importAll(

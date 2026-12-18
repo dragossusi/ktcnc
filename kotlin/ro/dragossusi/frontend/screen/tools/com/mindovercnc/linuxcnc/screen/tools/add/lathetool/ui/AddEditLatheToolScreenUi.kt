@@ -6,13 +6,13 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mindovercnc.linuxcnc.listitem.ValueSetting
 import com.mindovercnc.linuxcnc.numpad.data.InputType
@@ -23,33 +23,42 @@ import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.OrientationA
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.SpindleDirection
 import com.mindovercnc.linuxcnc.screen.tools.list.tabs.lathetool.ui.ToolTypeView
 import com.mindovercnc.linuxcnc.screen.tools.root.ToolsRootComponent
+import com.mindovercnc.linuxcnc.widgets.AdaptiveTwoPaneLayout
+import com.mindovercnc.linuxcnc.widgets.ExpressivePanelCard
+import com.mindovercnc.linuxcnc.widgets.ExpressivePanelHeader
 import ro.dragossusi.data.lathetools.api.model.CuttingInsert
 import ro.dragossusi.data.lathetools.api.model.ToolType
-import androidx.compose.material3.VerticalDivider
 import ro.dragossusi.model.SpindleDirection
 import ro.dragossusi.model.TipOrientation
 import scroll.draggableScroll
 
-private val inputModifier = Modifier.width(200.dp)
+private val inputModifier = Modifier.width(160.dp)
 
 @Composable
 fun AddEditLatheToolScreenUi(
     rootComponent: ToolsRootComponent,
     component: AddEditLatheToolComponent,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsState()
     if (state.isFinished) {
         LaunchedEffect(Unit) { rootComponent.navigateUp() }
     }
 
-    Row(modifier = modifier) {
-        StartContent(component, modifier = Modifier.weight(2f).widthIn(min = 300.dp))
-
-        VerticalDivider()
-
-        EndContent(component, modifier = Modifier.weight(3f))
-    }
+    AdaptiveTwoPaneLayout(
+        firstLabel = "Tool Type",
+        secondLabel = "Properties",
+        initialSplit = 0.4f,
+        firstMinSize = 280.dp,
+        secondMinSize = 320.dp,
+        modifier = modifier,
+        firstPane = {
+            StartContent(component, Modifier.fillMaxSize())
+        },
+        secondPane = {
+            EndContent(component, Modifier.fillMaxSize())
+        },
+    )
 }
 
 @Composable
@@ -57,26 +66,28 @@ private fun StartContent(component: AddEditLatheToolComponent, modifier: Modifie
     val state by component.state.collectAsState()
     val scope = rememberCoroutineScope()
     val toolTypeScrollState = rememberLazyGridState()
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            modifier = Modifier.padding(4.dp),
-            text = "Tool Type",
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.headlineSmall
+
+    ExpressivePanelCard(modifier = modifier) {
+        ExpressivePanelHeader(
+            icon = Icons.Rounded.Build,
+            title = "Tool Type",
+            badge = state.toolType?.name,
         )
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
         LazyVerticalGrid(
-            modifier = Modifier.draggableScroll(toolTypeScrollState, scope),
+            modifier = Modifier.fillMaxSize().draggableScroll(toolTypeScrollState, scope),
             state = toolTypeScrollState,
-            contentPadding = PaddingValues(8.dp),
-            columns = GridCells.Adaptive(120.dp),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            columns = GridCells.Adaptive(130.dp),
         ) {
             items(state.toolTypes.size) { index ->
                 ToolTypeView(
-                    modifier = Modifier.padding(8.dp),
                     type = state.toolTypes[index],
                     onClick = component::setToolType,
-                    isSelected = state.toolTypes[index] == state.toolType
+                    isSelected = state.toolTypes[index] == state.toolType,
                 )
             }
         }
@@ -89,33 +100,33 @@ private fun EndContent(component: AddEditLatheToolComponent, modifier: Modifier 
     val scope = rememberCoroutineScope()
     val state by component.state.collectAsState()
 
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    ExpressivePanelCard(modifier = modifier) {
+        ExpressivePanelHeader(
+            icon = Icons.Rounded.Tune,
+            title = "Tool Properties",
+            badge = state.latheToolId?.let { "T$it" },
+        )
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
         if (state.latheToolId == null) {
             ValueSetting(
                 settingName = "Lathe Tool ID",
                 value = "0",
                 inputType = InputType.TOOL_ID,
                 onValueChanged = {
-                    val doubleValue = it.toDouble()
+                    val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                     component.setToolId(doubleValue.toInt())
                 },
-                modifier = Modifier.fillMaxWidth(),
-                inputModifier = Modifier.width(100.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                inputModifier = Modifier.width(100.dp),
             )
-            Divider()
-            Spacer(Modifier.height(24.dp))
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
 
-        Text(
-            modifier = Modifier.padding(bottom = 16.dp),
-            text = "Tool properties",
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.headlineSmall
-        )
-
         LazyColumn(
-            modifier = Modifier.draggableScroll(toolPropertiesScrollState, scope),
-            state = toolPropertiesScrollState
+            modifier = Modifier.fillMaxSize().draggableScroll(toolPropertiesScrollState, scope),
+            state = toolPropertiesScrollState,
+            contentPadding = PaddingValues(14.dp),
         ) {
             item {
                 when (state.toolType) {
@@ -131,7 +142,7 @@ private fun EndContent(component: AddEditLatheToolComponent, modifier: Modifier 
                             onSpindleDirection = component::setSpindleDirection,
                             onMinBoreDiameter = component::setMinBoreDiameter,
                             onMaxZDepth = component::setMaxZDepth,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     ToolType.Drilling,
@@ -140,7 +151,7 @@ private fun EndContent(component: AddEditLatheToolComponent, modifier: Modifier 
                             state = state,
                             onToolDiameter = component::setToolDiameter,
                             onMaxZDepth = component::setMaxZDepth,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     ToolType.Parting,
@@ -149,7 +160,7 @@ private fun EndContent(component: AddEditLatheToolComponent, modifier: Modifier 
                             state = state,
                             onBladeWidth = component::setBladeWidth,
                             onMaxXDepth = component::setMaxXDepth,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     ToolType.OdThreading,
@@ -158,7 +169,7 @@ private fun EndContent(component: AddEditLatheToolComponent, modifier: Modifier 
                             state = state,
                             onMinThreadPitch = component::setMinThreadPitch,
                             onMaxThreadPitch = component::setMaxThreadPitch,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     ToolType.Slotting -> {
@@ -166,7 +177,7 @@ private fun EndContent(component: AddEditLatheToolComponent, modifier: Modifier 
                             state = state,
                             onBladeWidth = component::setBladeWidth,
                             onMaxZDepth = component::setMaxZDepth,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     else -> Unit
@@ -176,6 +187,7 @@ private fun EndContent(component: AddEditLatheToolComponent, modifier: Modifier 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TurningBoringToolProperties(
     state: AddEditLatheToolState,
@@ -187,7 +199,7 @@ private fun TurningBoringToolProperties(
     onSpindleDirection: (SpindleDirection) -> Unit,
     onMinBoreDiameter: (Double) -> Unit,
     onMaxZDepth: (Double) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         DropDownInserts(
@@ -196,19 +208,23 @@ private fun TurningBoringToolProperties(
             settingName = "Insert Type",
             items = state.cuttingInserts,
             selected = state.cuttingInsert,
-            onValueChanged = onCuttingInsert
+            onValueChanged = onCuttingInsert,
         )
-        Row(modifier = Modifier.width(700.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             OrientationAnglesCard(
                 state = state,
                 orientationSelected = onToolOrientation,
                 onBackAngleChanged = onBackAngle,
                 onFrontAngleChanged = onFrontAngle,
-                modifier = Modifier.width(400.dp)
+                modifier = Modifier.widthIn(min = 260.dp, max = 420.dp),
             )
             SpindleDirection(
                 selectedDirection = state.spindleDirection,
-                onDirectionSelected = onSpindleDirection
+                onDirectionSelected = onSpindleDirection,
             )
         }
         if (isBoring) {
@@ -220,7 +236,7 @@ private fun TurningBoringToolProperties(
                     val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                     onMinBoreDiameter(doubleValue)
                 },
-                inputModifier = inputModifier
+                inputModifier = inputModifier,
             )
 
             ValueSetting(
@@ -231,7 +247,7 @@ private fun TurningBoringToolProperties(
                     val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                     onMaxZDepth(doubleValue)
                 },
-                inputModifier = inputModifier
+                inputModifier = inputModifier,
             )
         }
     }
@@ -242,9 +258,9 @@ private fun DrillingReamingToolProperties(
     state: AddEditLatheToolState,
     onToolDiameter: (Double) -> Unit,
     onMaxZDepth: (Double) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ValueSetting(
             settingName = "Tool Diameter",
             value = state.minBoreDiameter.toString(),
@@ -253,7 +269,7 @@ private fun DrillingReamingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onToolDiameter(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
 
         ValueSetting(
@@ -264,7 +280,7 @@ private fun DrillingReamingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onMaxZDepth(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
     }
 }
@@ -274,9 +290,9 @@ private fun PartingGroovingToolProperties(
     state: AddEditLatheToolState,
     onBladeWidth: (Double) -> Unit,
     onMaxXDepth: (Double) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ValueSetting(
             settingName = "Blade width",
             value = state.bladeWidth.toString(),
@@ -285,7 +301,7 @@ private fun PartingGroovingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onBladeWidth(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
 
         ValueSetting(
@@ -296,7 +312,7 @@ private fun PartingGroovingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onMaxXDepth(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
     }
 }
@@ -306,9 +322,9 @@ private fun ThreadingToolProperties(
     state: AddEditLatheToolState,
     onMinThreadPitch: (Double) -> Unit,
     onMaxThreadPitch: (Double) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ValueSetting(
             settingName = "Minimum Thread Pitch",
             value = state.minThreadPitch.toString(),
@@ -317,7 +333,7 @@ private fun ThreadingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onMinThreadPitch(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
 
         ValueSetting(
@@ -328,7 +344,7 @@ private fun ThreadingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onMaxThreadPitch(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
     }
 }
@@ -338,9 +354,9 @@ private fun SlottingToolProperties(
     state: AddEditLatheToolState,
     onBladeWidth: (Double) -> Unit,
     onMaxZDepth: (Double) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ValueSetting(
             settingName = "Blade width",
             value = state.bladeWidth.toString(),
@@ -349,7 +365,7 @@ private fun SlottingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onBladeWidth(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
 
         ValueSetting(
@@ -360,7 +376,7 @@ private fun SlottingToolProperties(
                 val doubleValue = it.toDoubleOrNull() ?: return@ValueSetting
                 onMaxZDepth(doubleValue)
             },
-            inputModifier = inputModifier
+            inputModifier = inputModifier,
         )
     }
 }

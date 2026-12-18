@@ -12,7 +12,7 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/ktcnc/rpc:model",
         "//kotlin/ro/dragossusi/model",
         "@linuxcnc_proto//:linuxcnc_kt_proto",
-        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_io_core_jvm",
         "@maven//:io_github_microutils_kotlin_logging_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",

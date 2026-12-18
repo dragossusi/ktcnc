@@ -4,7 +4,7 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
 import com.mindovercnc.linuxcnc.screen.programs.picker.ProgramPickerComponent
 import com.mindovercnc.linuxcnc.screen.programs.programloaded.ProgramLoadedComponent
-import okio.Path
+import kotlinx.io.files.Path
 
 interface ProgramsRootComponent {
     val childStack: Value<ChildStack<*, Child>>

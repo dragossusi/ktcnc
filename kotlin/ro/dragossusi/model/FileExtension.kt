@@ -1,6 +1,6 @@
 package ro.dragossusi.model
 
-import okio.Path
+import kotlinx.io.files.Path
 
 val Path.extension: String
-  get() = segments.last().substringAfterLast('.', "")
+    get() = name.substringAfterLast('.', "")

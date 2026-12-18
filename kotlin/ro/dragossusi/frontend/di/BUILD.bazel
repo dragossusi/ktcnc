@@ -8,7 +8,7 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/frontend/domain",
         "//kotlin/ro/dragossusi/data/linuxcnc/api",
         "//kotlin/ro/dragossusi/editor",
-        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_io_core_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",
     ],
 )

@@ -44,10 +44,12 @@ fun SplitPaneScope.horizontalSplitter() {
             }
         }
         handle {
-            Modifier.markAsHandle()
-                .cursorForHorizontalResize()
-                .width(14.dp)
-                .fillMaxHeight()
+            Box(
+                modifier = Modifier.markAsHandle()
+                    .cursorForHorizontalResize()
+                    .width(14.dp)
+                    .fillMaxHeight()
+            )
         }
     }
 }
@@ -69,10 +71,12 @@ fun SplitPaneScope.verticalSplitter() {
             }
         }
         handle {
-            Modifier.markAsHandle()
-                .cursorForVerticalResize()
-                .height(14.dp)
-                .fillMaxWidth()
+            Box(
+                modifier = Modifier.markAsHandle()
+                    .cursorForVerticalResize()
+                    .height(14.dp)
+                    .fillMaxWidth()
+            )
         }
     }
 }

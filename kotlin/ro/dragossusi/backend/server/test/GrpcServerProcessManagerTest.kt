@@ -60,6 +60,7 @@ class GrpcServerProcessManagerTest {
                 fakeBin.absolutePath,
                 "--host", "0.0.0.0",
                 "--port", "50051",
+                "--max-workers", "32",
                 "--mock",
                 "--ini-file", "/etc/lathe.ini",
                 "--linuxcnc-python-path", "/opt/linuxcnc/lib/python",

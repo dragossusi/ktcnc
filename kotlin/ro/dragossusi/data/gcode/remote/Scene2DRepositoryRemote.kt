@@ -3,7 +3,7 @@ package ro.dragossusi.data.gcode.remote
 import io.grpc.StatusException
 import kotlinx.coroutines.CancellationException
 import mu.KotlinLogging
-import okio.Path
+import kotlinx.io.files.Path
 import ro.dragossusi.data.gcode.api.Scene2DRepository
 import ro.dragossusi.proto.linuxcnc.LinuxCncGrpcKt
 import ro.dragossusi.proto.linuxcnc.PreviewGCodeRequest

@@ -1,6 +1,6 @@
 package ro.dragossusi.editor
 
-import okio.Path
+import kotlinx.io.files.Path
 
 interface EditorThemeLoader {
     suspend fun load(file: Path): EditorTheme?

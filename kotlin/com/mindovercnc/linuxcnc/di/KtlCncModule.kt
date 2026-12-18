@@ -8,10 +8,11 @@ import com.mindovercnc.linuxcnc.nml.MemoryEntries
 import com.mindovercnc.linuxcnc.parsing.*
 import kotlinx.serialization.json.Json
 import mu.KotlinLogging
-import okio.Path.Companion.toPath
+import kotlinx.io.files.Path
 import org.kodein.di.DI
 import org.kodein.di.bindSingleton
 import org.kodein.di.instance
+import java.io.File
 
 val ParseFactoryModule =
     DI.Module("parseFactory") {
@@ -32,10 +33,10 @@ val KtLcncModule = DI.Module("ktlcnc") {
     bindSingleton<BuffDescriptor> {
 
         //TODO: I should be taking this somehow from the
-        val homeFile = System.getProperty("user.home").toPath()
-        val appDir = homeFile.div(".mindovercnclathe")
+        val homeFile = Path(System.getProperty("user.home"))
+        val appDir = Path(homeFile, ".mindovercnclathe")
 
-        val file = appDir.div("bufferDescriptor.json").toFile()
+        val file = File(Path(appDir, "bufferDescriptor.json").toString())
 
         if (!file.exists()) {
             LOG.info("Buff Descriptor file not found, use the default one")

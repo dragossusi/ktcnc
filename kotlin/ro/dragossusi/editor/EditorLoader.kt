@@ -1,6 +1,6 @@
 package ro.dragossusi.editor
 
-import okio.Path
+import kotlinx.io.files.Path
 
 /** Loads an editor from a [Path]. */
 interface EditorLoader {

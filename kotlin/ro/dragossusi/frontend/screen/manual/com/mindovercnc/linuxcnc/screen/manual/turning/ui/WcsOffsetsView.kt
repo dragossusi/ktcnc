@@ -1,28 +1,25 @@
 package com.mindovercnc.linuxcnc.screen.manual.turning.ui
 
-import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ro.dragossusi.format.toFixedDigitsString
-import scroll.draggableScroll
-import com.mindovercnc.linuxcnc.listitem.LabelWithValue
 import ro.dragossusi.model.WcsOffset
 
-val offsetItemModifier = Modifier.wrapContentHeight()
-    .width(200.dp)
-    .padding(8.dp)
+val offsetItemModifier = Modifier.fillMaxWidth()
 
 @Composable
 fun WcsOffsetsView(
@@ -31,72 +28,135 @@ fun WcsOffsetsView(
     onOffsetClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    itemModifier: Modifier = offsetItemModifier
+    itemModifier: Modifier = offsetItemModifier,
 ) {
-    val scope = rememberCoroutineScope()
-    val scrollState = rememberLazyListState()
-
-    LazyRow(
-        state = scrollState,
-        modifier = modifier.draggableScroll(scrollState, scope, Orientation.Horizontal),
-        contentPadding = contentPadding
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 172.dp),
+        modifier = modifier.fillMaxWidth().heightIn(max = 420.dp),
+        contentPadding = contentPadding,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(wcsOffsets) {
+        items(wcsOffsets, key = { it.coordinateSystem }) { offset ->
             WorkpieceOffset(
-                item = it,
-                selected = selected == it,
+                item = offset,
+                selected = selected?.coordinateSystem == offset.coordinateSystem,
                 modifier = itemModifier,
-                onSelected = { onOffsetClick(it.coordinateSystem) }
+                onSelected = { onOffsetClick(offset.coordinateSystem) },
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WorkpieceOffset(
     item: WcsOffset,
     selected: Boolean,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(8.dp),
-    onSelected: () -> Unit
+    shape: Shape = MaterialTheme.shapes.large,
+    onSelected: () -> Unit,
 ) {
+    val containerColor =
+        if (selected) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainer
+    val contentColor =
+        if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurface
+    val border =
+        if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
     Surface(
-        color = when {
-            selected -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.primaryContainer
-        },
+        color = containerColor,
+        contentColor = contentColor,
+        border = border,
         modifier = modifier,
         shape = shape,
-        shadowElevation = 16.dp,
-        onClick = onSelected
+        onClick = onSelected,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 8.dp).wrapContentHeight(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                modifier = Modifier,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleMedium,
-                text = item.coordinateSystem
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    text = item.coordinateSystem,
+                )
+                if (selected) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = "Active",
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Text(
+                                text = "Active",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider(
+                thickness = 0.5.dp,
+                color = contentColor.copy(alpha = 0.2f),
             )
-            HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
-            LabelWithValue(
-                modifier = Modifier.padding(top = 8.dp),
-                paddingStart = 0.dp,
-                paddingEnd = 0.dp,
-                label = "X offset:",
+
+            OffsetMetricRow(
+                axis = "X",
                 value = item.xOffset.toFixedDigitsString(),
+                contentColor = contentColor,
             )
-            Spacer(modifier = Modifier.size(8.dp))
-            LabelWithValue(
-                modifier = Modifier.padding(bottom = 8.dp),
-                paddingStart = 0.dp,
-                paddingEnd = 0.dp,
-                label = "Z offset:",
+            OffsetMetricRow(
+                axis = "Z",
                 value = item.zOffset.toFixedDigitsString(),
+                contentColor = contentColor,
             )
         }
+    }
+}
+
+@Composable
+private fun OffsetMetricRow(
+    axis: String,
+    value: String,
+    contentColor: androidx.compose.ui.graphics.Color,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "$axis offset",
+            style = MaterialTheme.typography.bodySmall,
+            color = contentColor.copy(alpha = 0.78f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = contentColor,
+        )
     }
 }

@@ -9,6 +9,7 @@ data class GrpcServerConfig(
     val enabled: Boolean = true,
     val host: String = "0.0.0.0",
     val port: Int = 50051,
+    val maxWorkers: Int = 32,
     val mock: Boolean = false,
     val iniFile: String? = null,
     val linuxcncPythonPath: String? = null,
@@ -40,6 +41,12 @@ data class GrpcServerConfig(
                 }
                     ?: env["KTCNC_GRPC_PORT"]?.toIntOrNull()
                     ?: 50051
+            val maxWorkers =
+                args.firstNotNullOfOrNull {
+                    it.removePrefix("--grpc-max-workers=").takeIf { v -> v != it }?.toIntOrNull()
+                }
+                    ?: env["KTCNC_GRPC_MAX_WORKERS"]?.toIntOrNull()
+                    ?: 32
             val iniFile = env["KTCNC_INI_FILE"]?.takeIf { it.isNotBlank() }
             val pythonPath =
                 env["KTCNC_LINUXCNC_PYTHON_PATH"]?.takeIf { it.isNotBlank() }
@@ -58,6 +65,7 @@ data class GrpcServerConfig(
                 enabled = enabled,
                 host = host,
                 port = port,
+                maxWorkers = maxWorkers,
                 mock = mock,
                 iniFile = iniFile,
                 linuxcncPythonPath = pythonPath,
@@ -76,6 +84,8 @@ class GrpcServerProcessManager(
 ) {
     @Volatile
     private var process: Process? = null
+    @Volatile
+    private var stopped: Boolean = false
     private var shutdownHook: Thread? = null
 
     fun start(): Boolean {
@@ -93,7 +103,18 @@ class GrpcServerProcessManager(
             return false
         }
 
+        stopped = false
         val command = buildCommand(binary, config)
+        spawnChild(command)
+
+        val hook = Thread({ stop() }, "linuxcnc-grpc-shutdown")
+        shutdownHook = hook
+        runCatching { Runtime.getRuntime().addShutdownHook(hook) }
+        return true
+    }
+
+    private fun spawnChild(command: List<String>, restartDelayMs: Long = 1_000L) {
+        if (stopped) return
         LOG.info { "Starting linuxcnc-grpc: ${command.joinToString(" ")}" }
 
         val proc = ProcessBuilder(command)
@@ -102,20 +123,26 @@ class GrpcServerProcessManager(
         process = proc
 
         thread(name = "linuxcnc-grpc-logs", isDaemon = true) {
+            val startedAt = System.currentTimeMillis()
             proc.inputStream.bufferedReader().useLines { lines ->
                 lines.forEach { line -> LOG.info { "[linuxcnc-grpc] $line" } }
             }
             val code = runCatching { proc.waitFor() }.getOrNull()
             LOG.info { "linuxcnc-grpc process exited with code $code" }
+            if (!stopped) {
+                val uptimeMs = System.currentTimeMillis() - startedAt
+                val nextDelay = if (uptimeMs > 10_000L) 1_000L else (restartDelayMs * 2).coerceAtMost(5_000L)
+                LOG.warn { "linuxcnc-grpc exited unexpectedly; restarting in ${restartDelayMs}ms..." }
+                runCatching { Thread.sleep(restartDelayMs) }
+                if (!stopped) {
+                    spawnChild(command, nextDelay)
+                }
+            }
         }
-
-        val hook = Thread({ stop() }, "linuxcnc-grpc-shutdown")
-        shutdownHook = hook
-        runCatching { Runtime.getRuntime().addShutdownHook(hook) }
-        return true
     }
 
     fun stop() {
+        stopped = true
         val proc = process ?: return
         process = null
         shutdownHook?.let { hook ->
@@ -180,6 +207,8 @@ class GrpcServerProcessManager(
             add(config.host)
             add("--port")
             add(config.port.toString())
+            add("--max-workers")
+            add(config.maxWorkers.toString())
             if (config.mock) {
                 add("--mock")
             }

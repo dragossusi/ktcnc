@@ -1,6 +1,6 @@
 package ro.dragossusi.data.linuxcnc.api
 
-import okio.Path
+import kotlinx.io.files.Path
 import kotlin.jvm.JvmInline
 
 @JvmInline

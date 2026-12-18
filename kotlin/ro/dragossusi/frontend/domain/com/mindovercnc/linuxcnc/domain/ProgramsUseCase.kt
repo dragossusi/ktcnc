@@ -4,7 +4,7 @@ import ro.dragossusi.data.linuxcnc.api.CncCommandRepository
 import ro.dragossusi.model.AxisPosition
 import ro.dragossusi.model.PositionModel
 import kotlinx.coroutines.flow.combine
-import okio.Path
+import kotlinx.io.files.Path
 import ro.dragossusi.proto.linuxcnc.status.TaskMode
 
 class ProgramsUseCase(

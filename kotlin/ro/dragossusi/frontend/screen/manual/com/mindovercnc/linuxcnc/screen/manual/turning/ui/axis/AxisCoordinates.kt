@@ -3,20 +3,15 @@ package com.mindovercnc.linuxcnc.screen.manual.turning.ui.axis
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
-import ro.dragossusi.model.CoordinatesUiData
 import ro.dragossusi.model.CoordinateAxis
-
-private val axisItemModifier = Modifier.fillMaxWidth().height(80.dp).padding(8.dp)
+import ro.dragossusi.model.CoordinatesUiData
 
 @Composable
 fun AxisCoordinates(
@@ -30,40 +25,38 @@ fun AxisCoordinates(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(bottomEnd = 8.dp),
-        border = BorderStroke(0.5.dp, SolidColor(Color.DarkGray)),
-        color = MaterialTheme.colorScheme.surfaceVariant
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
     ) {
-        Column {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             uiData.x?.let { xCoordinate ->
                 AxisCoordinate(
-                    CoordinateAxis.X,
+                    axis = CoordinateAxis.X,
                     uiModel = xCoordinate,
                     isDiameterMode = true,
                     zeroPosClicked = onZeroPosX,
                     absRelClicked = onToggleAbsRelX,
                     toolOffsetsClicked = xToolOffsetsClicked,
-                    modifier = axisItemModifier,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
-            //      uiData.y?.let {
-            //        AxisCoordinate(
-            //          CoordinateAxis.Y,
-            //          zeroPosClicked = onZeroPosZ,
-            //          absRelClicked = onToggleAbsRelZ,
-            //          toolOffsetsClicked = zToolOffsetsClicked,
-            //          modifier = axisItemModifier,
-            //        )
-            //      }
+            if (uiData.x != null && uiData.z != null) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
             uiData.z?.let { zCoordinate ->
                 AxisCoordinate(
-                    CoordinateAxis.Z,
+                    axis = CoordinateAxis.Z,
                     uiModel = zCoordinate,
                     zeroPosClicked = onZeroPosZ,
                     absRelClicked = onToggleAbsRelZ,
                     toolOffsetsClicked = zToolOffsetsClicked,
-                    modifier = axisItemModifier,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
         }

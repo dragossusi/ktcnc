@@ -3,7 +3,7 @@ package ro.dragossusi.data.linuxcnc.remote
 import io.grpc.StatusException
 import kotlinx.coroutines.runBlocking
 import mu.KotlinLogging
-import okio.Path.Companion.toPath
+import kotlinx.io.files.Path
 import ro.dragossusi.data.linuxcnc.api.IniFileRepository
 import ro.dragossusi.data.linuxcnc.api.model.G53AxisLimits
 import ro.dragossusi.data.linuxcnc.api.model.IniFile
@@ -78,9 +78,9 @@ class IniFileRepositoryRemote(
         )
         return IniFile(
             subroutinePath = subroutinePath,
-            programDir = programPrefix.toPath(),
-            parameterFile = parameterFile.toPath(),
-            toolTableFile = toolTable.toPath(),
+            programDir = Path(programPrefix),
+            parameterFile = Path(parameterFile),
+            toolTableFile = Path(toolTable),
             joints = joints,
         )
     }

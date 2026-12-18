@@ -1,19 +1,18 @@
 package com.mindovercnc.linuxcnc.screen.manual.turning.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.AutoAwesomeMosaic
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mindovercnc.linuxcnc.screen.manual.turning.ManualTurningComponent
 import com.mindovercnc.linuxcnc.screen.manual.turning.ManualTurningState
@@ -23,27 +22,19 @@ import ro.dragossusi.model.WcsUiModel
 fun RowScope.ManualTurningActions(component: ManualTurningComponent) {
     val state by component.state.collectAsState()
 
-    val iconColor =
-        when {
-            state.virtualLimitsUiModel != null -> Color.Green
-            state.virtualLimitsAvailable.not() -> Color.LightGray
-            else -> LocalContentColor.current
-        }
-
     state.wcsUiModel?.let { uiModel ->
         WcsAction(uiModel, onClick = { component.setWcsSheetVisible(true) })
     }
-    DrawerAction(component, iconColor)
-    VirtualLimitsAction(state = state, component = component, iconColor = iconColor)
+    DrawerAction(component)
+    VirtualLimitsAction(state = state, component = component)
 }
 
 @Composable
-private fun DrawerAction(component: ManualTurningComponent, iconColor: Color) {
+private fun DrawerAction(component: ManualTurningComponent) {
     IconButton(onClick = { component.setSimpleCyclesDrawerOpen(true) }) {
         Icon(
-            tint = iconColor,
-            imageVector = Icons.Default.Menu,
-            contentDescription = null,
+            imageVector = Icons.Rounded.AutoAwesomeMosaic,
+            contentDescription = "Simple Cycles",
         )
     }
 }
@@ -52,44 +43,46 @@ private fun DrawerAction(component: ManualTurningComponent, iconColor: Color) {
 private fun VirtualLimitsAction(
     state: ManualTurningState,
     component: ManualTurningComponent,
-    iconColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
+    val isActive = state.virtualLimitsUiModel != null
     IconButton(
         enabled = state.virtualLimitsAvailable,
-        onClick = { component.setVirtualLimitsActive(state.virtualLimitsUiModel == null) },
-        modifier = modifier
+        onClick = { component.setVirtualLimitsActive(!isActive) },
+        modifier = modifier,
     ) {
         Icon(
-            tint = iconColor,
-            imageVector = Icons.Default.Star,
-            contentDescription = null,
+            tint =
+                if (isActive) MaterialTheme.colorScheme.primary
+                else LocalContentColor.current,
+            imageVector = if (isActive) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+            contentDescription = "Virtual Limits",
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WcsAction(
     uiModel: WcsUiModel,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BadgedBox(
-        badge = {
-            Badge(
-                modifier = Modifier.background(Color.Black).align(Alignment.Center).padding(16.dp)
-            ) {
-                Text(text = uiModel.activeOffset)
-            }
-        },
-        modifier = modifier
+    FilledTonalButton(
+        onClick = onClick,
+        shape = CircleShape,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        modifier = modifier.padding(end = 4.dp),
     ) {
-        IconButton(onClick = onClick) {
-            Icon(
-                imageVector = Icons.Default.Face,
-                contentDescription = null,
-            )
-        }
+        Icon(
+            imageVector = Icons.Rounded.MyLocation,
+            contentDescription = "Workpiece Coordinate System",
+            modifier = Modifier.size(16.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = uiModel.activeOffset,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }

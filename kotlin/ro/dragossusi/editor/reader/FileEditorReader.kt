@@ -8,7 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import okio.Path
+import kotlinx.io.files.Path
+import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -30,7 +31,7 @@ object FileEditorReader : EditorReader {
     override fun Path.readTextLines(scope: CoroutineScope): TextLines {
         var byteBufferSize: Int
         val byteBuffer =
-            RandomAccessFile(this.toFile(), "r").use { file ->
+            RandomAccessFile(File(this.toString()), "r").use { file ->
                 byteBufferSize = file.length().toInt()
                 file.channel.map(FileChannel.MapMode.READ_ONLY, 0, file.length())
             }
@@ -73,7 +74,7 @@ object FileEditorReader : EditorReader {
     }
 
     private fun Path.readLinePositions(starts: IntList) {
-        val file = toFile()
+        val file = File(toString())
         require(file.length() <= Int.MAX_VALUE) {
             "Files with size over ${Int.MAX_VALUE} aren't supported"
         }

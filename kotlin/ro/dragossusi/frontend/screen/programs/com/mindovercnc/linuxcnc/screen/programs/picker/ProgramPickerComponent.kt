@@ -1,7 +1,7 @@
 package com.mindovercnc.linuxcnc.screen.programs.picker
 
 import com.mindovercnc.linuxcnc.screen.AppScreenComponent
-import okio.Path
+import kotlinx.io.files.Path
 import ro.dragossusi.ktcnc.rpc.FileResponse
 
 interface ProgramPickerComponent : AppScreenComponent<ProgramPickerState> {

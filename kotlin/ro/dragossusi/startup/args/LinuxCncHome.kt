@@ -1,5 +1,5 @@
 package ro.dragossusi.startup.args
 
-import okio.Path
+import kotlinx.io.files.Path
 
 expect val LinuxCncHome: Path

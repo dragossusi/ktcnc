@@ -5,8 +5,9 @@ import ro.dragossusi.data.linuxcnc.api.IniFileRepository
 import ro.dragossusi.data.linuxcnc.api.model.G53AxisLimits
 import ro.dragossusi.data.linuxcnc.api.model.IniFile
 import mu.KotlinLogging
-import okio.Path.Companion.toOkioPath
+import kotlinx.io.files.Path
 import java.io.BufferedReader
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileReader
 import java.io.IOException
@@ -53,7 +54,7 @@ class IniFileRepositoryLocal(private val iniFilePath: IniFilePath) : IniFileRepo
             parsedFile[Section.RS274NGC.name]?.let { displaySection ->
                 if (displaySection.keys.contains(Parameter.PARAMETER_FILE.name)) {
                     displaySection[Parameter.PARAMETER_FILE.name]?.let {
-                        parameterFile = parameterFile!!.div(it)
+                        parameterFile = Path(parameterFile!!, it)
                     }
                 }
             }
@@ -62,7 +63,7 @@ class IniFileRepositoryLocal(private val iniFilePath: IniFilePath) : IniFileRepo
             parsedFile[Section.EMCIO.name]?.let { displaySection ->
                 if (displaySection.keys.contains(Parameter.TOOL_TABLE.name)) {
                     displaySection[Parameter.TOOL_TABLE.name]?.let {
-                        toolTableFile = toolTableFile!!.div(it)
+                        toolTableFile = Path(toolTableFile!!, it)
                     }
                 }
             }
@@ -73,9 +74,10 @@ class IniFileRepositoryLocal(private val iniFilePath: IniFilePath) : IniFileRepo
         val path = Paths.get(programPrefix)
         val file =
             if (path.isAbsolute) {
-                path.toFile().toOkioPath()
+                Path(path.normalize().toString())
             } else {
-                iniFilePath.file.div(programPrefix).normalized()
+                val base = (rootPath ?: iniFilePath.file).toString()
+                Path(Paths.get(base, programPrefix).normalize().toString())
             }
         return IniFile(
             subroutinePath = "",
@@ -193,7 +195,7 @@ class IniFileRepositoryLocal(private val iniFilePath: IniFilePath) : IniFileRepo
         val properties: MutableMap<String, Map<String, String>> = HashMap()
         var aLn: String?
         try {
-            val buffReader = BufferedReader(FileReader(fileName.file.toFile()))
+            val buffReader = BufferedReader(FileReader(File(fileName.file.toString())))
             while (buffReader.readLine().also { aLn = it } != null) {
 
                 var line = aLn?.replace("\t", "")?.trim() ?: ""

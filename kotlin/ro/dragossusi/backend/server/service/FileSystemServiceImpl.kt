@@ -2,11 +2,14 @@ package ro.dragossusi.ktcnc.server.service
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okio.FileSystem
-import okio.Path
-import okio.Path.Companion.toPath
+import kotlinx.io.buffered
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
+import kotlinx.io.readString
+import kotlinx.io.writeString
 import ro.dragossusi.ktcnc.rpc.FileResponse
 import ro.dragossusi.ktcnc.rpc.FileSystemService
+import java.nio.file.Paths
 
 /** Implementation for [FileSystemService]. */
 class FileSystemServiceImpl(
@@ -14,7 +17,7 @@ class FileSystemServiceImpl(
     private val fileSystem: FileSystem,
 ) : FileSystemService {
 
-    private val normalizedRoot: Path = root.normalized()
+    private val normalizedRoot: Path = root.normalizedPath()
 
     override suspend fun getRoot(): FileResponse = withContext(Dispatchers.IO) {
         normalizedRoot.toFileResponse()
@@ -32,12 +35,19 @@ class FileSystemServiceImpl(
                     val name = entry.name
                     if (name.startsWith(".")) return@mapNotNull null
                     val metadata = fileSystem.metadataOrNull(entry) ?: return@mapNotNull null
-                    if (!metadata.isDirectory && !entry.extension.equals("ngc", true)) {
+                    val effectiveMeta =
+                        if (!metadata.isDirectory && !metadata.isRegularFile) {
+                            runCatching { fileSystem.metadataOrNull(fileSystem.resolve(entry)) }
+                                .getOrNull() ?: metadata
+                        } else {
+                            metadata
+                        }
+                    if (!effectiveMeta.isDirectory && !entry.extension.equals("ngc", true)) {
                         return@mapNotNull null
                     }
                     FileResponse(
                         name = name,
-                        isDirectory = metadata.isDirectory,
+                        isDirectory = effectiveMeta.isDirectory,
                         path = entry.toString(),
                     )
                 }
@@ -45,32 +55,32 @@ class FileSystemServiceImpl(
 
     override suspend fun readFileLines(path: String): List<String> = withContext(Dispatchers.IO) {
         val target = resolveWithinRoot(path)
-        fileSystem.read(target) {
-            readUtf8().lines()
+        fileSystem.source(target).buffered().use {
+            it.readString().lines()
         }
     }
 
     override suspend fun writeProgramLines(lines: List<String>, programName: String) {
-        val sanitizedName = programName.toPath().name
+        val sanitizedName = Path(programName).name
         require(sanitizedName.isNotBlank() && sanitizedName != "." && sanitizedName != "..") {
             "Invalid program name: $programName"
         }
-        val conversationalFolder = normalizedRoot.div("conversational")
+        val conversationalFolder = Path(normalizedRoot, "conversational")
         if (!fileSystem.exists(conversationalFolder)) {
             fileSystem.createDirectories(conversationalFolder)
         }
-        val programFile = resolveWithinRoot(conversationalFolder.div(sanitizedName).toString())
-        fileSystem.write(programFile) {
-            lines.forEach { line -> writeUtf8(line) }
+        val programFile = resolveWithinRoot(Path(conversationalFolder, sanitizedName).toString())
+        fileSystem.sink(programFile).buffered().use { sink ->
+            lines.forEach { line -> sink.writeString(line) }
         }
     }
 
     private fun resolveWithinRoot(rawPath: String): Path {
-        val candidate = rawPath.toPath()
+        val candidate = Path(rawPath)
         val resolved = if (candidate.isAbsolute) {
-            candidate.normalized()
+            candidate.normalizedPath()
         } else {
-            normalizedRoot.div(candidate).normalized()
+            Path(normalizedRoot, rawPath).normalizedPath()
         }
         val rootStr = normalizedRoot.toString().trimEnd('/')
         val resolvedStr = resolved.toString()
@@ -82,7 +92,7 @@ class FileSystemServiceImpl(
     }
 
     private fun Path.toFileResponse(): FileResponse {
-        val metadata = fileSystem.metadata(this)
+        val metadata = requireNotNull(fileSystem.metadataOrNull(this)) { "Path not found: $this" }
         return FileResponse(
             name = name,
             isDirectory = metadata.isDirectory,
@@ -90,16 +100,9 @@ class FileSystemServiceImpl(
         )
     }
 
-    private fun Path.isDisplayable(): Boolean {
-        val metadata = fileSystem.metadata(this)
-        val isHidden = name.startsWith(".")
-        return if (metadata.isDirectory) {
-            !isHidden
-        } else {
-            !isHidden && extension.equals("ngc", true)
-        }
-    }
+    private fun Path.normalizedPath(): Path =
+        Path(Paths.get(toString()).normalize().toString())
 
     private val Path.extension: String
-        get() = segments.last().substringAfterLast('.', "")
+        get() = name.substringAfterLast('.', "")
 }

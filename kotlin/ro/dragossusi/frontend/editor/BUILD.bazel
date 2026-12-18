@@ -9,7 +9,7 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/frontend/scroll",
         "//kotlin/ro/dragossusi/editor",
         "//third_party/kotlin/compose:compose_desktop",
-        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_io_core_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_kodein_di_kodein_di_framework_compose_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",

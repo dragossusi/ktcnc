@@ -7,9 +7,8 @@ import kotlinx.cli.ArgType
 import kotlinx.cli.default
 import kotlinx.cli.optional
 import mu.KotlinLogging
-import okio.FileSystem
-import okio.Path
-import okio.Path.Companion.toPath
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
 import kotlin.jvm.JvmInline
 
 class ArgProcessor(private val fileSystem: FileSystem) {
@@ -87,7 +86,7 @@ class ArgProcessor(private val fileSystem: FileSystem) {
         parser.parse(args)
 
         val iniFile = iniPath?.let { path ->
-            val resolved = createIniFile(path.toPath())
+            val resolved = createIniFile(Path(path))
             if (!fileSystem.exists(resolved)) {
                 throw IllegalArgumentException("$path does not exist")
             }
@@ -135,7 +134,7 @@ class ArgProcessor(private val fileSystem: FileSystem) {
         if (path.isAbsolute) throw IllegalArgumentException("$path does not exist")
 
         // try finding it in linuxcnc folder
-        val file = LinuxCncHome.div(path)
+        val file = Path(LinuxCncHome, path.toString())
         if (!fileSystem.exists(file)) throw IllegalArgumentException("$file does not exist")
         return file
     }

@@ -1,6 +1,6 @@
 package ro.dragossusi.data.linuxcnc.api.model
 
-import okio.Path
+import kotlinx.io.files.Path
 
 data class IniFile constructor(
     val subroutinePath: String,

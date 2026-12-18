@@ -8,14 +8,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ro.dragossusi.format.toFixedDigitsString
@@ -32,63 +28,141 @@ fun AxisCoordinate(
     modifier: Modifier = Modifier,
     isDiameterMode: Boolean = false,
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.SpaceEvenly) {
-        Position(
-            positionType = PositionType.SECONDARY,
-            uiModel = uiModel,
-            isDiameterMode = isDiameterMode,
-            modifier = Modifier.alignByBaseline()
-        )
-        AxisLetter(
-            axis = axis,
-            uiModel = uiModel,
-            isDiameterMode = isDiameterMode,
-            onClick = toolOffsetsClicked
-        )
+    BoxWithConstraints(modifier = modifier) {
+        val isCompact = maxWidth < 560.dp
 
-        Position(
-            positionType = PositionType.PRIMARY,
-            uiModel = uiModel,
-            isDiameterMode = isDiameterMode,
-            modifier = Modifier.alignByBaseline()
-        )
+        if (isCompact) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AxisLetter(
+                        uiModel = uiModel,
+                        isDiameterMode = isDiameterMode,
+                        onClick = toolOffsetsClicked,
+                        size = 48.dp,
+                    )
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        PrimaryPosition(
+                            uiModel = uiModel,
+                            isDiameterMode = isDiameterMode,
+                            compact = true,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Units(
+                            units = uiModel.units,
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    SecondaryPosition(
+                        uiModel = uiModel,
+                        isDiameterMode = isDiameterMode,
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ZeroPos(onClick = zeroPosClicked, size = 44.dp)
+                        AbsRel(
+                            onClick = absRelClicked,
+                            isIncremental = uiModel.isIncremental,
+                        )
+                    }
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AxisLetter(
+                    uiModel = uiModel,
+                    isDiameterMode = isDiameterMode,
+                    onClick = toolOffsetsClicked,
+                    size = 56.dp,
+                )
 
-        Units(units = uiModel.units, modifier = Modifier.alignByBaseline())
+                SecondaryPosition(
+                    uiModel = uiModel,
+                    isDiameterMode = isDiameterMode,
+                    modifier = Modifier.widthIn(min = 84.dp),
+                )
 
-        ZeroPos(onClick = zeroPosClicked)
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    PrimaryPosition(
+                        uiModel = uiModel,
+                        isDiameterMode = isDiameterMode,
+                        compact = false,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Units(
+                        units = uiModel.units,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
 
-        AbsRel(
-            onClick = absRelClicked,
-            isIncremental = uiModel.isIncremental,
-            modifier = Modifier.padding(start = 16.dp)
-        )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ZeroPos(onClick = zeroPosClicked, size = 52.dp)
+                    AbsRel(
+                        onClick = absRelClicked,
+                        isIncremental = uiModel.isIncremental,
+                    )
+                }
+            }
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AxisLetter(
-    axis: CoordinateAxis,
     uiModel: CoordinateUiModel,
     isDiameterMode: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    size: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        modifier = modifier.size(60.dp),
-        border = BorderStroke(1.dp, SolidColor(Color.DarkGray)),
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.size(size),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         onClick = onClick,
-        shadowElevation = 16.dp
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Text(text = uiModel.axis.name, fontSize = 45.sp)
+            Text(
+                text = uiModel.axis.name,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
             if (uiModel.axis == CoordinateAxis.X && isDiameterMode) {
                 Text(
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(4.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp),
                     text = "\u2300",
-                    textAlign = TextAlign.Right,
-                    fontSize = 20.sp,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
@@ -96,30 +170,54 @@ private fun AxisLetter(
 }
 
 @Composable
-private fun Position(
-    positionType: PositionType,
+private fun PrimaryPosition(
     uiModel: CoordinateUiModel,
-    isDiameterMode: Boolean = false,
-    modifier: Modifier = Modifier
+    isDiameterMode: Boolean,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-
-    val value =
-        when (positionType) {
-            PositionType.PRIMARY -> uiModel.primaryValue
-            PositionType.SECONDARY -> uiModel.secondaryValue
-        }
-    if (value != null) {
-        Text(
-            modifier = modifier.width(positionType.width),
-            text =
-            (value * (if (isDiameterMode) 2 else 1)).toFixedDigitsString(uiModel.displayDigits),
-            fontSize = positionType.fontSize,
+    val value = uiModel.primaryValue
+    val formatted =
+        (value * (if (isDiameterMode) 2 else 1)).toFixedDigitsString(uiModel.displayDigits)
+    Text(
+        modifier = modifier,
+        text = formatted,
+        style = MaterialTheme.typography.displaySmall.copy(
+            fontSize = if (compact) 34.sp else 44.sp,
+            lineHeight = if (compact) 38.sp else 48.sp,
             fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Thin,
-            textAlign = TextAlign.End
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = "tnum",
+        ),
+        textAlign = TextAlign.End,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun SecondaryPosition(
+    uiModel: CoordinateUiModel,
+    isDiameterMode: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val value = uiModel.secondaryValue
+    if (value != null) {
+        val formatted =
+            (value * (if (isDiameterMode) 2 else 1)).toFixedDigitsString(uiModel.displayDigits)
+        Text(
+            modifier = modifier,
+            text = formatted,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = FontFamily.Monospace,
+                fontFeatureSettings = "tnum",
+            ),
+            textAlign = TextAlign.End,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
         )
     } else {
-        Spacer(modifier = modifier.width(positionType.width))
+        Spacer(modifier = modifier)
     }
 }
 
@@ -128,103 +226,82 @@ private fun Units(units: String, modifier: Modifier = Modifier) {
     Text(
         text = units.lowercase(),
         modifier = modifier,
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Medium
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = FontWeight.Medium,
     )
 }
 
 @Composable
-private fun ZeroPos(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ZeroPos(
+    onClick: () -> Unit,
+    size: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        modifier = modifier.size(60.dp),
-        border = BorderStroke(1.dp, SolidColor(Color.DarkGray)),
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.size(size),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         onClick = onClick,
-        shadowElevation = 16.dp
     ) {
         val color = LocalContentColor.current
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val pad = ZeroPosTokens.innerPadding.toPx().coerceAtMost(this.size.minDimension * 0.25f)
+            val gap = ZeroPosTokens.distanceBetweenLines.toPx() / 2
             drawLine(
-                start =
-                Offset(
-                    0f + ZeroPosTokens.innerPadding.toPx(),
-                    this.size.height -
-                            ZeroPosTokens.innerPadding.toPx() -
-                            ZeroPosTokens.distanceBetweenLines.toPx() / 2
-                ),
-                end =
-                Offset(
-                    this.size.width -
-                            ZeroPosTokens.innerPadding.toPx() -
-                            ZeroPosTokens.distanceBetweenLines.toPx() / 2,
-                    0f + ZeroPosTokens.innerPadding.toPx()
-                ),
+                start = Offset(pad, this.size.height - pad - gap),
+                end = Offset(this.size.width - pad - gap, pad),
                 color = color,
                 cap = ZeroPosTokens.linesCap,
-                strokeWidth = ZeroPosTokens.lineThickness.toPx()
+                strokeWidth = ZeroPosTokens.lineThickness.toPx(),
             )
             drawLine(
-                start =
-                Offset(
-                    0f +
-                            ZeroPosTokens.innerPadding.toPx() +
-                            ZeroPosTokens.distanceBetweenLines.toPx() / 2,
-                    this.size.height - ZeroPosTokens.innerPadding.toPx()
-                ),
-                end =
-                Offset(
-                    this.size.width - ZeroPosTokens.innerPadding.toPx(),
-                    0f +
-                            ZeroPosTokens.innerPadding.toPx() +
-                            ZeroPosTokens.distanceBetweenLines.toPx() / 2
-                ),
+                start = Offset(pad + gap, this.size.height - pad),
+                end = Offset(this.size.width - pad, pad + gap),
                 color = color,
                 cap = ZeroPosTokens.linesCap,
-                strokeWidth = ZeroPosTokens.lineThickness.toPx()
+                strokeWidth = ZeroPosTokens.lineThickness.toPx(),
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AbsRel(onClick: () -> Unit, isIncremental: Boolean, modifier: Modifier = Modifier) {
+private fun AbsRel(
+    onClick: () -> Unit,
+    isIncremental: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor =
+        if (isIncremental) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        }
+    val contentColor =
+        if (isIncremental) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        modifier = modifier.size(60.dp),
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.height(44.dp).widthIn(min = 64.dp),
         onClick = onClick,
-        border = BorderStroke(1.dp, SolidColor(Color.DarkGray)),
-        shadowElevation = 16.dp
+        color = containerColor,
+        contentColor = contentColor,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        val textPadding: Dp = 4.dp
         Box(
-            modifier =
-            Modifier.drawBehind {
-                drawLine(
-                    start = Offset(0f, this.size.height),
-                    end = Offset(this.size.width, 0f),
-                    color = Color.LightGray
-                )
-            }
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 12.dp),
         ) {
-            val color = LocalContentColor.current
-            val absColor = if (!isIncremental) color else color.copy(alpha = 0.2f)
-            val incColor = if (isIncremental) color else color.copy(alpha = 0.2f)
             Text(
-                text = "ABS",
-                color = absColor,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier =
-                Modifier.align(Alignment.TopStart)
-                    .padding(start = textPadding, top = textPadding)
-            )
-            Text(
-                text = "INC",
-                color = incColor,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier =
-                Modifier.align(Alignment.BottomEnd)
-                    .padding(end = textPadding, bottom = textPadding)
+                text = if (isIncremental) "INC" else "ABS",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }

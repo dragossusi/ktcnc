@@ -1,8 +1,9 @@
 package ro.dragossusi.startup.args
 
-import okio.Path
-import okio.Path.Companion.toPath
+import kotlinx.io.files.Path
 
-val LinuxCncHome: Path = checkNotNull(System.getenv("LINUXCNC_HOME")) {
-    "LINUXCNC_HOME env not set"
-}.toPath()
+val LinuxCncHome: Path = Path(
+    checkNotNull(System.getenv("LINUXCNC_HOME")) {
+        "LINUXCNC_HOME env not set"
+    }
+)

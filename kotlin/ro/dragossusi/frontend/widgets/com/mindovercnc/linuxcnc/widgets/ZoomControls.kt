@@ -56,7 +56,7 @@ fun ZoomControls(
                 )
             }
 
-            Text("${value.formatMaxDecimals(3)} x")
+            Text("${value.formatMaxDecimals(2)} x")
 
             // zoom in
             IconButton(

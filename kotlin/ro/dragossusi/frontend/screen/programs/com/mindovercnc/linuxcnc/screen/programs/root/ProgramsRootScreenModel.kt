@@ -10,7 +10,7 @@ import com.mindovercnc.linuxcnc.screen.programs.picker.ProgramPickerScreenModel
 import com.mindovercnc.linuxcnc.screen.programs.programloaded.ProgramLoadedComponent
 import com.mindovercnc.linuxcnc.screen.programs.programloaded.ProgramLoadedScreenModel
 import kotlinx.serialization.Serializable
-import okio.Path
+import kotlinx.io.files.Path
 import org.kodein.di.DI
 import org.kodein.di.bindProvider
 import org.kodein.di.subDI

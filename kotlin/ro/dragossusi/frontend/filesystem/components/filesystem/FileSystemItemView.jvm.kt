@@ -17,10 +17,10 @@ import androidx.compose.ui.draganddrop.DragAndDropTransferable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
-import okio.Path
-import okio.Path.Companion.toPath
+import kotlinx.io.files.Path
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.Transferable
+import java.io.File
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.time.ExperimentalTime
@@ -38,8 +38,8 @@ fun FileSystemItemView(item: FileSystemItemData, modifier: Modifier = Modifier) 
         val itemModifier = if (item.isDirectory) {
             modifier.clickable(onClick = item.onClick)
         } else {
-            val okioPath = remember(item.path) { item.path.toPath() }
-            modifier.clickable(onClick = item.onClick).fileDragSource(okioPath)
+            val filePath = remember(item.path) { Path(item.path) }
+            modifier.clickable(onClick = item.onClick).fileDragSource(filePath)
         }
         ListItem(
             modifier = itemModifier,
@@ -78,7 +78,7 @@ internal fun millisToLastModified(instant: Instant): String {
 private fun Modifier.fileDragSource(path: Path): Modifier = dragAndDropSource() { offset ->
     DragAndDropTransferData(
         DragAndDropTransferable(
-            OkioPathTransferable(path)
+            PathTransferable(path)
         ),
         supportedActions = listOf(
             DragAndDropTransferAction.Copy,
@@ -97,7 +97,7 @@ private fun Modifier.fileDragSource(path: Path): Modifier = dragAndDropSource() 
     )
 }
 
-class OkioPathTransferable(private val path: Path) : Transferable {
+class PathTransferable(private val path: Path) : Transferable {
     override fun getTransferDataFlavors(): Array<DataFlavor> {
         return arrayOf(DataFlavor.javaFileListFlavor)
     }
@@ -107,6 +107,6 @@ class OkioPathTransferable(private val path: Path) : Transferable {
     }
 
     override fun getTransferData(p0: DataFlavor?): Any {
-        return listOf(path.toFile())
+        return listOf(File(path.toString()))
     }
 }

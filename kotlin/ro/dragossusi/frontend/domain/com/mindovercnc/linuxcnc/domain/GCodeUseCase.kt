@@ -3,7 +3,7 @@ package com.mindovercnc.linuxcnc.domain
 import com.mindovercnc.linuxcnc.actor.PathActor
 import kotlinx.coroutines.withContext
 import mu.KotlinLogging
-import okio.Path
+import kotlinx.io.files.Path
 import ro.dragossusi.data.gcode.api.Scene2DRepository
 import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.proto.linuxcnc.preview.Plane

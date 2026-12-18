@@ -1,73 +1,151 @@
 package com.mindovercnc.linuxcnc.numpad
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.automirrored.rounded.Backspace
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 @Composable
-fun InputDialogView(numPadState: NumPadState, onCancel: () -> Unit, onSubmit: (Double) -> Unit) {
+fun InputDialogView(
+    numPadState: NumPadState,
+    onCancel: () -> Unit,
+    onSubmit: (Double) -> Unit,
+) {
     val valueAsString by numPadState.stringValueState
     val inputParams = numPadState.numInputParameters
+    val parsedValue = valueAsString.toDoubleOrNull()
+    val unitLabel = inputParams.unit?.value
 
     AlertDialog(
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-        onDismissRequest = {},
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 2.dp,
+        onDismissRequest = onCancel,
         text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = inputParams.description, style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    singleLine = true,
-                    value = valueAsString,
-                    textStyle = TextStyle(fontSize = 24.sp, textAlign = TextAlign.End),
-                    onValueChange = {},
-                    readOnly = true,
-                    leadingIcon = {
-                        IconButton(
-                            modifier = Modifier.size(48.dp),
-                            onClick = { numPadState.clearAll() }
+            Column(
+                modifier = Modifier.widthIn(min = 260.dp, max = 320.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = inputParams.description,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (unitLabel != null) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = null)
-                        }
-                    },
-                    trailingIcon = {
-                        IconButton(
-                            modifier = Modifier.size(48.dp),
-                            onClick = { numPadState.deleteChar() }
-                        ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                            Text(
+                                text = unitLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
                         }
                     }
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilledTonalIconButton(
+                            onClick = { numPadState.clearAll() },
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = "Clear",
+                            )
+                        }
+
+                        Text(
+                            text = valueAsString.ifEmpty { "0" },
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.SemiBold,
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color =
+                                if (valueAsString.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                else MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.End,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+
+                        FilledTonalIconButton(
+                            onClick = { numPadState.deleteChar() },
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.Backspace,
+                                contentDescription = "Backspace",
+                            )
+                        }
+                    }
+                }
+
+                NumPadView(
+                    state = numPadState,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(8.dp))
-                NumPadView(state = numPadState)
             }
         },
         confirmButton = {
             Button(
-                onClick = { onSubmit(valueAsString.toDouble()) },
-                enabled = valueAsString.toDoubleOrNull() != null
+                onClick = { parsedValue?.let(onSubmit) },
+                enabled = parsedValue != null,
+                shape = CircleShape,
             ) {
                 Text("Submit")
             }
         },
-        dismissButton = { Button(onClick = onCancel) { Text("Cancel") } },
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        dismissButton = {
+            TextButton(onClick = onCancel) {
+                Text("Cancel")
+            }
+        },
     )
 }

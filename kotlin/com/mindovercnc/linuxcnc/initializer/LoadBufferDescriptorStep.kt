@@ -2,7 +2,8 @@ package com.mindovercnc.linuxcnc.initializer
 
 import ro.dragossusi.initializer.InitializerStep
 import mu.KotlinLogging
-import okio.Path
+import kotlinx.io.files.Path
+import java.io.File
 
 class LoadBufferDescriptorStep(
     private val destFolder: Path,
@@ -10,7 +11,7 @@ class LoadBufferDescriptorStep(
 ) : InitializerStep {
     override suspend fun initialise() {
         // Check if the .json file already exists in destination folder.
-        val jsonDestinationFile = destFolder.div(fileName).toFile()
+        val jsonDestinationFile = File(Path(destFolder, fileName).toString())
         if (!jsonDestinationFile.exists()) {
             LOG.info("Copy $fileName to $destFolder")
             val resourceStream = KtlCncInitializer::class.java.classLoader.getResourceAsStream(fileName)

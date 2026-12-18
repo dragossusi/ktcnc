@@ -9,13 +9,13 @@ import com.mindovercnc.linuxcnc.canvas.CanvasActor
 class CenterLineActor : CanvasActor {
 
     override fun Canvas2DScope.drawInto(drawScope: DrawScope) {
-        val actor = LineActor(
+        drawScope.drawLine(
+            color = contentColor,
             start = Offset(0f, 0f),
             end = Offset(drawScope.size.width, 0f),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, space, dot, space), 1f),
-            thickness = thickness
+            strokeWidth = thickness,
+            pathEffect = dashPathEffect,
         )
-        with(actor) { drawInto(drawScope) }
     }
 
     companion object {
@@ -23,5 +23,7 @@ class CenterLineActor : CanvasActor {
         const val dash: Float = 15f
         const val dot: Float = 5f
         const val space: Float = 15f
+        private val dashPathEffect =
+            PathEffect.dashPathEffect(floatArrayOf(dash, space, dot, space), 1f)
     }
 }

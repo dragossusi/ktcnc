@@ -2,7 +2,8 @@ package com.mindovercnc.linuxcnc.initializer
 
 import ro.dragossusi.initializer.InitializerStep
 import mu.KotlinLogging
-import okio.Path
+import kotlinx.io.files.Path
+import java.io.File
 
 class LoadSoResourceStep(
     private val destFolder: Path,
@@ -10,7 +11,7 @@ class LoadSoResourceStep(
 ) : InitializerStep {
     override suspend fun initialise() {
         // Check if the .so file already exists in destination folder.
-        val libDestinationFile = destFolder.div(libName).toFile()
+        val libDestinationFile = File(Path(destFolder, libName).toString())
         if (!libDestinationFile.exists()) {
             LOG.info("Copy $libName to $destFolder")
 

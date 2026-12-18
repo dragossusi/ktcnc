@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import com.mindovercnc.linuxcnc.actor.InsertShape
 import com.mindovercnc.linuxcnc.actor.ToolActor
 import com.mindovercnc.linuxcnc.actor.minus
+import com.mindovercnc.linuxcnc.canvas.Camera2D
 import com.mindovercnc.linuxcnc.canvas.Canvas2D
 import com.mindovercnc.linuxcnc.domain.model.VisualTurningState
 
@@ -30,6 +31,7 @@ fun VisualTurning(
 fun VisualTurning(
     stateProvider: () -> VisualTurningState,
     modifier: Modifier = Modifier,
+    liveCameraProvider: () -> Camera2D? = { null },
 ) {
     val baseToolActor = remember {
         ToolActor(
@@ -42,11 +44,14 @@ fun VisualTurning(
 
     Canvas2D(modifier.fillMaxSize()) { drawScope ->
         val state = stateProvider()
-        val ppu = state.pixelPerUnit.takeIf { it > 0f } ?: 1f
+        val liveCam = liveCameraProvider()
+        val tx = liveCam?.translate?.x ?: state.translate.x
+        val ty = liveCam?.translate?.y ?: state.translate.y
+        val ppu = (liveCam?.pixelsPerUnit ?: state.pixelPerUnit).takeIf { it > 0f } ?: 1f
 
         drawScope.clipRect {
-            translate(left = state.translate.x, top = state.translate.y) {
-                with(state.pathUiState) { drawInto(this@translate) }
+            translate(left = tx, top = ty) {
+                with(state.pathUiState) { drawScaled(this@translate, ppu) }
                 with(state.referenceActor) { drawInto(this@translate) }
 
                 val relTool = state.toolPosition.minus(state.wcsPosition)
@@ -59,15 +64,15 @@ fun VisualTurning(
                 }
             }
 
-            translate(left = state.translate.x, top = 0f) {
-                with(state.programRulers.top) { drawInto(this@translate) }
-                with(state.programRulers.bottom) { drawInto(this@translate) }
+            translate(left = tx, top = 0f) {
+                with(state.programRulers.top) { drawVisible(this@translate, tx, ppu) }
+                with(state.programRulers.bottom) { drawVisible(this@translate, tx, ppu) }
             }
 
-            translate(left = 0f, top = state.translate.y) {
+            translate(left = 0f, top = ty) {
                 with(state.centerLineActor) { drawInto(this@translate) }
-                with(state.programRulers.left) { drawInto(this@translate) }
-                with(state.programRulers.right) { drawInto(this@translate) }
+                with(state.programRulers.left) { drawVisible(this@translate, ty, ppu) }
+                with(state.programRulers.right) { drawVisible(this@translate, ty, ppu) }
             }
         }
     }

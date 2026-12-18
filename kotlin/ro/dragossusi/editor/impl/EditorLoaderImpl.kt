@@ -4,7 +4,7 @@ import ro.dragossusi.editor.Editor
 import ro.dragossusi.editor.EditorLoader
 import ro.dragossusi.editor.reader.EditorReader
 import ro.dragossusi.editor.textlines.EmptyTextLines
-import okio.Path
+import kotlinx.io.files.Path
 
 class EditorLoaderImpl(private val reader: EditorReader) : EditorLoader {
 

@@ -11,6 +11,6 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/frontend/scroll",
         "//kotlin/ro/dragossusi/model",
         "//third_party/kotlin/compose:compose_desktop",
-        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_io_core_jvm",
     ],
 )

@@ -25,7 +25,7 @@ class FileSystemDataUseCase(
                     onCopy = { Clipboard.write(item.path) }
                 )
             }
-            .sortedWith(compareBy({ it.isDirectory }, { it.title }))
+            .sortedWith(compareBy({ !it.isDirectory }, { it.title.lowercase() }))
         return FileSystemData(items)
     }
 

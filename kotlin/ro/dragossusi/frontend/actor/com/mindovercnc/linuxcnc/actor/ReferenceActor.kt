@@ -21,18 +21,20 @@ data class ReferenceActor(
 ) : CanvasActor {
 
     private val boundingRect = Rect(centerPoint, radius)
+    private val circleStroke = Stroke(width = thickness)
+    private val cachedTextPaint = Paint()
+    private val cachedTextActor: TextActor? = text?.let {
+        TextActor(
+            text = it,
+            offset = centerPoint.plus(Offset(radius, -radius)).plus(textOffset),
+            paint = cachedTextPaint,
+        )
+    }
 
     private val quadrant1 = Path().apply {
         moveTo(centerPoint.x, centerPoint.y)
         lineTo(centerPoint.x + radius, centerPoint.y)
         addArc(boundingRect, 0f, -90f)
-        lineTo(centerPoint.x, centerPoint.y)
-    }
-
-    private val quadrant2 = Path().apply {
-        moveTo(centerPoint.x, centerPoint.y)
-        lineTo(centerPoint.x, centerPoint.y - radius)
-        addArc(boundingRect, -90f, -90f)
         lineTo(centerPoint.x, centerPoint.y)
     }
 
@@ -43,37 +45,22 @@ data class ReferenceActor(
         lineTo(centerPoint.x, centerPoint.y)
     }
 
-    private val quadrant4 = Path().apply {
-        moveTo(centerPoint.x, centerPoint.y)
-        lineTo(centerPoint.x, centerPoint.y + radius)
-        addArc(boundingRect, -270f, -90f)
-        lineTo(centerPoint.x, centerPoint.y)
-    }
-
     override fun Canvas2DScope.drawInto(drawScope: DrawScope) {
-        val drawColor = drawColor ?: contentColor
+        val resolvedColor = drawColor ?: contentColor
         drawScope.drawCircle(
-            color = drawColor,
+            color = resolvedColor,
             radius = radius,
-            style = Stroke(width = thickness),
-            center = centerPoint
-
+            style = circleStroke,
+            center = centerPoint,
         )
-        drawScope.drawPath(quadrant1, drawColor)
-        drawScope.drawPath(quadrant3, drawColor)
-        text?.let {
-            val textOffset = centerPoint
-                .plus(Offset(radius, -radius))
-                .plus(textOffset)
-            val textPaint = Paint().apply {
-                color = drawColor.toArgb()
+        drawScope.drawPath(quadrant1, resolvedColor)
+        drawScope.drawPath(quadrant3, resolvedColor)
+        cachedTextActor?.let { actor ->
+            val argb = resolvedColor.toArgb()
+            if (cachedTextPaint.color != argb) {
+                cachedTextPaint.color = argb
             }
-            val textActor = TextActor(
-                text = it,
-                offset = textOffset,
-                paint = textPaint
-            )
-            with(textActor) { drawInto(drawScope) }
+            with(actor) { drawInto(drawScope) }
         }
     }
 }

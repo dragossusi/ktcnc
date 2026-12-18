@@ -2,23 +2,18 @@ package com.mindovercnc.linuxcnc.screen.manual.turning.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import com.mindovercnc.linuxcnc.numpad.data.InputType
 import com.mindovercnc.linuxcnc.screen.manual.root.ManualRootComponent
 import com.mindovercnc.linuxcnc.screen.manual.turning.ManualTurningComponent
-import androidx.compose.material3.VerticalDivider
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ManualTurningFooter(
     rootComponent: ManualRootComponent,
@@ -26,46 +21,44 @@ fun ManualTurningFooter(
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsState()
-    Row(modifier = modifier, horizontalArrangement = Arrangement.Start) {
-        Button(
-            onClick = {
-                component.openNumPad(InputType.WORKPIECE_ZERO_COORDINATE) {
-                    component.setWorkpieceZ(it)
-                }
-            },
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        modifier = modifier,
+    ) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            Text("Set Z Datum")
-        }
-
-        Column {
-            Surface(
-                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
-                border = BorderStroke(1.dp, SolidColor(Color.DarkGray)),
-                shadowElevation = 8.dp
+            FilledTonalButton(
+                onClick = {
+                    component.openNumPad(InputType.WORKPIECE_ZERO_COORDINATE) {
+                        component.setWorkpieceZ(it)
+                    }
+                },
+                modifier = Modifier.align(Alignment.CenterVertically),
             ) {
-                val height = 120.dp
-                Row(
-                    modifier = Modifier.height(height).padding(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HandWheelStatus(
-                        uiModel = state.handWheelsUiModel,
-                        modifier = Modifier.size(height)
-                    )
-                    VerticalDivider()
-                    JoystickStatus(
-                        modifier = Modifier.size(height),
-                        isTaper = state.taperTurningActive
-                    )
-                    VerticalDivider()
-                    TaperStatusView(
-                        taperAngle = state.taperTurningAngle,
-                        onClick = rootComponent::openTurningSettings,
-                        taperTurningActive = state.taperTurningActive,
-                        onCheckedChange = component::setTaperTurningActive
-                    )
-                }
+                Text("Set Z Datum")
             }
+
+            val widgetHeight = 104.dp
+            HandWheelStatus(
+                uiModel = state.handWheelsUiModel,
+                modifier = Modifier.size(widgetHeight)
+            )
+            JoystickStatus(
+                modifier = Modifier.size(widgetHeight),
+                isTaper = state.taperTurningActive
+            )
+            TaperStatusView(
+                taperAngle = state.taperTurningAngle,
+                onClick = rootComponent::openTurningSettings,
+                taperTurningActive = state.taperTurningActive,
+                onCheckedChange = component::setTaperTurningActive
+            )
         }
     }
 }

@@ -14,19 +14,21 @@ fun NumericInputWithUnit(
     onValueChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.Center,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.End,
+    enabled: Boolean = true,
 ) {
     Row(
         verticalAlignment = verticalAlignment,
         horizontalArrangement = horizontalArrangement,
-        modifier = modifier
+        modifier = modifier,
     ) {
         NumericInputField(
             numericValue = value,
             inputType = inputType,
             modifier = Modifier.weight(1f),
             onValueChanged = onValueChanged,
-            showUnit = true
+            showUnit = true,
+            enabled = enabled,
         )
     }
 }

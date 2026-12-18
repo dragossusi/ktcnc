@@ -1,7 +1,7 @@
 package ro.dragossusi.frontend.app.config
 
 import androidx.compose.ui.unit.DpSize
-import okio.Path
+import kotlinx.io.files.Path
 import ro.dragossusi.startup.args.DarkMode
 
 class AppConfig(

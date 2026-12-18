@@ -3,6 +3,7 @@ package com.mindovercnc.linuxcnc.screen.manual.turning.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -41,27 +42,32 @@ fun ManualTurningScreenUi(
         drawerState = drawerState,
         modifier = modifier
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            ManualTurningHeader(
-                rootComponent = rootComponent,
-                component = component,
-                modifier = Modifier.fillMaxWidth().weight(1f)
-            )
-            ManualTurningFooter(
-                rootComponent = rootComponent,
-                component = component,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                ManualTurningHeader(
+                    rootComponent = rootComponent,
+                    component = component,
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                )
+                ManualTurningFooter(
+                    rootComponent = rootComponent,
+                    component = component,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
         }
     }
 
     if (state.showWcsSheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
-            modifier = Modifier.fillMaxSize(),
             sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
+            sheetMaxWidth = 960.dp,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,
             onDismissRequest = { component.setWcsSheetVisible(false) }
         ) {

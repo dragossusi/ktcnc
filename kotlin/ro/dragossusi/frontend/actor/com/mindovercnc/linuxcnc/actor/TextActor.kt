@@ -25,23 +25,40 @@ class TextActor(
     private val font: Font = SkiKoFonts.default,
     private val paint: Paint = Paint()
 ) : CanvasActor {
+    private var cachedDensity: Float = -1f
+    private var cachedTextLine: TextLine? = null
+    private var cachedOffset: Offset = offset
+
     override fun Canvas2DScope.drawInto(drawScope: DrawScope) {
-        drawScope.drawIntoCanvas {
-            it.nativeCanvas.apply {
-                val textSize = font.size * drawScope.density
-                val textLine = TextLine.make(text, font.makeWithSize(textSize))
-                val textOffset = when (offsetPlacement) {
-                    OffsetPlacement.TopCenter -> Offset(offset.x - textLine.width / 2, offset.y + textLine.height)
-                    OffsetPlacement.BottomCenter -> Offset(offset.x - textLine.width / 2, offset.y)
-                    OffsetPlacement.StartCenter -> Offset(offset.x, offset.y + textLine.height/2)
-                    OffsetPlacement.EndCenter -> Offset(offset.x - textLine.width, offset.y + textLine.height / 2)
+        val density = drawScope.density
+        val textLine =
+            if (cachedTextLine != null && cachedDensity == density) {
+                cachedTextLine!!
+            } else {
+                cachedTextLine?.close()
+                val textSize = font.size * density
+                val line = font.makeWithSize(textSize).use { scaledFont ->
+                    TextLine.make(text, scaledFont)
+                }
+                cachedDensity = density
+                cachedTextLine = line
+                cachedOffset = when (offsetPlacement) {
+                    OffsetPlacement.TopCenter -> Offset(offset.x - line.width / 2f, offset.y + line.height)
+                    OffsetPlacement.BottomCenter -> Offset(offset.x - line.width / 2f, offset.y)
+                    OffsetPlacement.StartCenter -> Offset(offset.x, offset.y + line.height / 2f)
+                    OffsetPlacement.EndCenter -> Offset(offset.x - line.width, offset.y + line.height / 2f)
                     else -> offset
                 }
-
-                drawTextLine(
-                    textLine, textOffset.x, textOffset.y, paint
-                )
+                line
             }
+
+        drawScope.drawIntoCanvas {
+            it.nativeCanvas.drawTextLine(
+                textLine,
+                cachedOffset.x,
+                cachedOffset.y,
+                paint,
+            )
         }
     }
 }

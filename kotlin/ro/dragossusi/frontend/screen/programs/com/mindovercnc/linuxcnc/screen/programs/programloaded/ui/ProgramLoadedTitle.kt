@@ -9,7 +9,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import okio.Path
+import kotlinx.io.files.Path
 
 @Composable
 fun ProgramLoadedTitle(path: Path, modifier: Modifier = Modifier) {
@@ -31,7 +31,7 @@ fun ProgramLoadedTitle(path: Path, modifier: Modifier = Modifier) {
 }
 
 private fun Path.displayableFilePath(): String {
-    val elements = segments
+    val elements = toString().split('/').filter { it.isNotEmpty() }
     return if (elements.size > 2) {
         "../${elements.subList(elements.size - 2, elements.size).joinToString("/")}"
     } else {

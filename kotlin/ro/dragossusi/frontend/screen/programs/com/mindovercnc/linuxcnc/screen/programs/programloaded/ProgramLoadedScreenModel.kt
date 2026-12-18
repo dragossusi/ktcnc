@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import okio.Path
+import kotlinx.io.files.Path
 import org.jetbrains.skia.Point
 import org.kodein.di.DI
 import org.kodein.di.instance
@@ -50,6 +50,7 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
     // how much free space to have around the drawing
     private val viewportPadding = 70 // px
     private val toolTrace = mutableListOf<Point>()
+    private var hasFittedProgram = false
 
     init {
         coroutineScope.launch(ioDispatcher.dispatcher) {
@@ -73,6 +74,7 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
 
         offsetsUseCase.currentOffset
             .filterNotNull()
+            .distinctUntilChanged()
             .onEach { wcs ->
                 mutableState.update {
                     it.copy(
@@ -88,6 +90,11 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
             mutableState.update { currentState ->
                 val turning = currentState.visualTurningState
                 val activeLine = turning.pathUiState.pathActor.activeLine
+                val hasBounds = initialPathActor.worldBounds != Rect.Zero
+                val hasViewport = turning.viewportSize.width > 0 && turning.viewportSize.height > 0
+                if (hasBounds && hasViewport) {
+                    hasFittedProgram = true
+                }
                 val fittedCamera =
                     Camera2D.fitBounds(
                         worldBounds = initialPathActor.worldBounds,
@@ -135,7 +142,11 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
 
         positionUseCase
             .getToolPosition()
+            .distinctUntilChanged()
             .onEach { point ->
+                if (toolTrace.size >= 2_000) {
+                    toolTrace.removeAt(0)
+                }
                 toolTrace.add(point)
                 mutableState.update { currentState ->
                     currentState.copy(
@@ -148,15 +159,18 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
 
         activeCodesUseCase
             .getActiveCodes()
+            .distinctUntilChanged()
             .onEach { codes -> mutableState.update { it.copy(activeCodes = codes) } }
             .launchIn(coroutineScope)
 
         programsUseCase.uiModel
+            .distinctUntilChanged()
             .onEach { model -> mutableState.update { it.copy(positionModel = model) } }
             .launchIn(coroutineScope)
 
         spindleUseCase
             .spindleFlow()
+            .distinctUntilChanged()
             .onEach { model ->
                 mutableState.update {
                     it.copy(
@@ -172,6 +186,7 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
 
         feedUseCase
             .feedFlow()
+            .distinctUntilChanged()
             .onEach { model ->
                 mutableState.update {
                     it.copy(
@@ -198,9 +213,9 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
             .launchIn(coroutineScope)
     }
 
-    override fun zoomOut(pivot: Offset?) = setNewScale(pivot) { it - 0.25f }
+    override fun zoomOut(pivot: Offset?) = setNewScale(pivot) { it * 0.8f }
 
-    override fun zoomIn(pivot: Offset?) = setNewScale(pivot) { it + 0.25f }
+    override fun zoomIn(pivot: Offset?) = setNewScale(pivot) { it * 1.25f }
 
     override fun zoomBy(factor: Float, pivot: Offset?) = setNewScale(pivot) { it * factor }
 
@@ -243,9 +258,9 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
     override fun setViewportSize(size: IntSize) {
         mutableState.update { currentState ->
             val turning = currentState.visualTurningState
-            val wasEmpty = turning.viewportSize == IntSize.Zero
             val hasBounds = turning.pathUiState.pathActor.worldBounds != Rect.Zero
-            if (wasEmpty && size.width > 0 && size.height > 0 && hasBounds) {
+            if (!hasFittedProgram && size.width > 0 && size.height > 0 && hasBounds) {
+                hasFittedProgram = true
                 val fittedCamera =
                     Camera2D.fitBounds(
                         worldBounds = turning.pathUiState.pathActor.worldBounds,
@@ -294,10 +309,11 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
     private fun setNewScale(pivot: Offset? = null, block: (Float) -> Float) {
         mutableState.update { currentState ->
             val turning = currentState.visualTurningState
-            val newScale = block(turning.scale)
+            val newScale =
+                block(turning.scale)
+                    .coerceIn(ZoomRange.start.toFloat(), ZoomRange.endInclusive.toFloat())
 
-            if (newScale !in ZoomRange) {
-                // don't update if value outside of range
+            if (newScale == turning.scale) {
                 return@update currentState
             }
 

@@ -5,7 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import mu.KotlinLogging
-import okio.Path
+import kotlinx.io.files.Path
 import ro.dragossusi.editor.reader.EditorReader
 import ro.dragossusi.editor.textlines.TextLineContent
 import ro.dragossusi.editor.textlines.TextLines

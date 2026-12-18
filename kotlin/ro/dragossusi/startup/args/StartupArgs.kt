@@ -1,7 +1,7 @@
 package ro.dragossusi.startup.args
 
 import androidx.compose.ui.unit.DpSize
-import okio.Path
+import kotlinx.io.files.Path
 
 data class StartupArgs(
     val iniFilePath: Path?,

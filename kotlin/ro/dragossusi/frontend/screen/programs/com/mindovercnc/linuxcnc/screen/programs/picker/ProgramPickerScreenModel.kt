@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mu.KotlinLogging
-import okio.Path
-import okio.Path.Companion.toPath
+import kotlinx.io.files.Path
 import org.kodein.di.DI
 import org.kodein.di.instance
 import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.ktcnc.rpc.FileResponse
+import java.nio.file.Paths
 
 class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentContext) :
     BaseScreenModel<ProgramPickerState>(ProgramPickerState(), componentContext),
@@ -30,14 +30,21 @@ class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentCo
 
     private val logger = KotlinLogging.logger("ProgramsRootScreenModel")
     private var folderLoadJob: Job? = null
+    private var rootPath: Path? = null
 
     init {
         coroutineScope.launch {
-            val file = withContext(ioDispatcher.dispatcher) {
-                fileSystemRepository.getNcRootAppFile()
+            try {
+                val file = withContext(ioDispatcher.dispatcher) {
+                    fileSystemRepository.getNcRootAppFile()
+                }
+                rootPath = Path(Paths.get(file.path).normalize().toString())
+                logger.info { "NC Root App File path ${file.path}" }
+                setCurrentFolder(file)
+            } catch (e: Exception) {
+                logger.error(e) { "Failed to load NC root folder" }
+                showError(e.message ?: "Failed to load programs folder")
             }
-            logger.info { "NC Root App File path ${file.path}" }
-            setCurrentFolder(file)
         }
     }
 
@@ -54,7 +61,7 @@ class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentCo
             println("---Folder clicked: ${file.path}")
             loadFolderContents(file)
         } else {
-            setCurrentFile(file.path.toPath())
+            setCurrentFile(Path(file.path))
         }
     }
 
@@ -73,17 +80,27 @@ class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentCo
     private fun loadFolder(path: Path) {
         folderLoadJob?.cancel()
         folderLoadJob = coroutineScope.launch {
-            val file = withContext(ioDispatcher.dispatcher) {
-                fileSystemRepository.getFile(path.toString())
+            try {
+                val file = withContext(ioDispatcher.dispatcher) {
+                    fileSystemRepository.getFile(path.toString())
+                }
+                loadFolderContentsInternal(file)
+            } catch (e: Exception) {
+                logger.error(e) { "Failed to open folder: $path" }
+                showError(e.message ?: "Failed to open folder")
             }
-            loadFolderContentsInternal(file)
         }
     }
 
     private fun setCurrentFolder(file: FileResponse) {
         folderLoadJob?.cancel()
         folderLoadJob = coroutineScope.launch {
-            loadFolderContentsInternal(file)
+            try {
+                loadFolderContentsInternal(file)
+            } catch (e: Exception) {
+                logger.error(e) { "Failed to load folder contents: ${file.path}" }
+                showError(e.message ?: "Failed to load folder contents")
+            }
         }
     }
 
@@ -94,7 +111,7 @@ class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentCo
                 with(fileSystemDataUseCase) { file.toFileSystemData(onItemClick = ::selectItem) }
             val bcData =
                 with(breadCrumbDataUseCase) {
-                    file.toBreadCrumbData(onItemClick = ::loadFolder)
+                    file.toBreadCrumbData(rootPath = rootPath, onItemClick = ::loadFolder)
                 }
             fsData to bcData
         }

@@ -71,23 +71,27 @@ data class PathActor(
         get() = worldBounds.right * pixelPerUnit
 
     override fun Canvas2DScope.drawInto(drawScope: DrawScope) {
-        val ppu = pixelPerUnit.takeIf { it > 0f } ?: 1f
+        drawScaled(drawScope, pixelPerUnit)
+    }
+
+    fun Canvas2DScope.drawScaled(drawScope: DrawScope, overridePixelsPerUnit: Float) {
+        val ppu = overridePixelsPerUnit.takeIf { it.isFinite() && it > 0f } ?: 1f
         drawScope.scale(scaleX = ppu, scaleY = ppu, pivot = Offset.Zero) {
             drawPath(
                 path = worldCache.feedPath,
                 color = feedPathColor ?: contentColor,
-                style = Stroke(width = feedThickness / ppu, cap = StrokeCap.Round),
+                style = Stroke(width = feedThickness / ppu, cap = StrokeCap.Butt),
             )
             drawPath(
                 path = worldCache.traversePath,
                 color = traversePathColor,
-                style = Stroke(width = traverseThickness / ppu, cap = StrokeCap.Round),
+                style = Stroke(width = traverseThickness / ppu, cap = StrokeCap.Butt),
             )
             if (!activeLinePath.isEmpty) {
                 drawPath(
                     path = activeLinePath,
                     color = activePathColor,
-                    style = Stroke(width = activeThickness / ppu, cap = StrokeCap.Round),
+                    style = Stroke(width = activeThickness / ppu, cap = StrokeCap.Butt),
                 )
             }
         }

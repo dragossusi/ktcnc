@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import okio.Path
+import kotlinx.io.files.Path
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

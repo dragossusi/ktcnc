@@ -2,7 +2,7 @@ package com.mindovercnc.linuxcnc.initializer
 
 import ro.dragossusi.initializer.InitializerStep
 import mu.KotlinLogging
-import okio.Path
+import kotlinx.io.files.Path
 
 class KtlCncInitializer(
     private val destFolder: Path

@@ -82,7 +82,7 @@ class ConversationalScreenModel(di: DI, componentContext: ComponentContext) :
 
     private fun zoomByFactor(factor: Float, pivot: Offset?) {
         mutableState.update { current ->
-            val newPpu = (current.camera.pixelsPerUnit * factor).coerceIn(0.1f, 500f)
+            val newPpu = (current.camera.pixelsPerUnit * factor).coerceIn(0.05f, 50_000f)
             val zoomed = current.camera.zoomTo(
                 newPixelsPerUnit = newPpu,
                 pivot = pivot ?: current.camera.viewportCenter(),

@@ -2,7 +2,7 @@ package ro.dragossusi.editor.reader
 
 import ro.dragossusi.editor.textlines.TextLines
 import kotlinx.coroutines.CoroutineScope
-import okio.Path
+import kotlinx.io.files.Path
 
 interface EditorReader {
 

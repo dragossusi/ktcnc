@@ -16,7 +16,7 @@ const val extraAxisLength = 20 // add another 30 px for the tip of the arrow to 
 private val xAxisColor = Color(0xFF14B86F)
 private val zAxisColor = Color(0xFF4282E6)
 
-val ZoomRange = 0.25..5.0
+val ZoomRange = 0.1..50.0
 
 data class VisualTurningState(
     val machineLimits: MachineLimits = MachineLimits(),
@@ -88,6 +88,11 @@ data class PathUiState(
 
     override fun Canvas2DScope.drawInto(drawScope: DrawScope) {
         with(pathActor) { drawInto(drawScope) }
+        with(axesActor) { drawInto(drawScope) }
+    }
+
+    fun Canvas2DScope.drawScaled(drawScope: DrawScope, overridePixelsPerUnit: Float) {
+        with(pathActor) { drawScaled(drawScope, overridePixelsPerUnit) }
         with(axesActor) { drawInto(drawScope) }
     }
 

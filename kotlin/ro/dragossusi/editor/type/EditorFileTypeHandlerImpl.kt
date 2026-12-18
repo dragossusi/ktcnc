@@ -1,6 +1,6 @@
 package ro.dragossusi.editor.type
 
-import okio.Path
+import kotlinx.io.files.Path
 
 /** Implementation for [EditorFileTypeHandler]. */
 object EditorFileTypeHandlerImpl : EditorFileTypeHandler {
@@ -14,5 +14,5 @@ object EditorFileTypeHandlerImpl : EditorFileTypeHandler {
   }
 
   private val Path.extension: String?
-    get() = segments.lastOrNull()?.substringAfterLast('.', "")
+    get() = name.substringAfterLast('.', "")
 }

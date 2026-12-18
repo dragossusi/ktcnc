@@ -9,11 +9,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mindovercnc.linuxcnc.screen.programs.programloaded.ProgramLoadedComponent
+import com.mindovercnc.linuxcnc.widgets.ExpressiveConnectedButtonGroup
 import editor.EditorView
 import editor.FileNameHeader
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,36 +36,88 @@ internal fun ProgramLoadedScreenUi(
     modifier: Modifier = Modifier
 ) {
     val mainSplitState = rememberSplitPaneState(initialPositionPercentage = 0.65f)
+    var compactTab by remember { mutableStateOf(0) }
+
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier.fillMaxSize(),
     ) {
-        HorizontalSplitPane(
-            splitPaneState = mainSplitState,
-            modifier = Modifier.fillMaxSize().padding(12.dp),
-        ) {
-            first(minSize = 360.dp) {
-                StartContent(component, Modifier.fillMaxSize())
-            }
-            second(minSize = 320.dp) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = MaterialTheme.shapes.large,
-                    tonalElevation = 1.dp,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                    modifier = Modifier.fillMaxSize(),
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            if (maxWidth >= 840.dp) {
+                HorizontalSplitPane(
+                    splitPaneState = mainSplitState,
+                    modifier = Modifier.fillMaxSize().padding(12.dp),
                 ) {
-                    EndContent(component, Modifier.fillMaxSize())
+                    first(minSize = 360.dp) {
+                        StartContent(component, Modifier.fillMaxSize())
+                    }
+                    second(minSize = 320.dp) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = MaterialTheme.shapes.large,
+                            tonalElevation = 1.dp,
+                            border = BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            ),
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            EndContent(component, Modifier.fillMaxSize())
+                        }
+                    }
+                    horizontalSplitter()
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    val tabs = listOf("Preview", "Code", "Machine")
+                    ExpressiveConnectedButtonGroup(
+                        options = tabs.indices.toList(),
+                        selectedOption = compactTab,
+                        onOptionSelected = { compactTab = it },
+                        label = { tabs[it] },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        when (compactTab) {
+                            0 -> Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                shape = MaterialTheme.shapes.large,
+                                tonalElevation = 1.dp,
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                ),
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                ProgramCanvas(component, Modifier.fillMaxSize())
+                            }
+                            1 -> ProgramCodePanel(component, Modifier.fillMaxSize())
+                            else -> Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = MaterialTheme.shapes.large,
+                                tonalElevation = 1.dp,
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                ),
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                EndContent(component, Modifier.fillMaxSize())
+                            }
+                        }
+                    }
                 }
             }
-            horizontalSplitter()
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSplitPaneApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun StartContent(component: ProgramLoadedComponent, modifier: Modifier = Modifier) {
+private fun ProgramCodePanel(component: ProgramLoadedComponent, modifier: Modifier = Modifier) {
     val diagnostics by remember(component) {
         component.state.map { it.diagnostics }.distinctUntilChanged()
     }.collectAsState(initial = component.state.value.diagnostics)
@@ -71,6 +126,49 @@ private fun StartContent(component: ProgramLoadedComponent, modifier: Modifier =
         component.state.map { it.editorState }.distinctUntilChanged()
     }.collectAsState(initial = component.state.value.editorState)
 
+    val activeLine by remember(component) {
+        component.state.map { it.visualTurningState.pathUiState.pathActor.activeLine }.distinctUntilChanged()
+    }.collectAsState(initial = component.state.value.visualTurningState.pathUiState.pathActor.activeLine)
+
+    val errorLines = remember(diagnostics) {
+        diagnostics.filter { it.isError && it.lineNumber > 0 }.map { it.lineNumber }.toSet()
+    }
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        modifier = modifier,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            if (diagnostics.isNotEmpty()) {
+                DiagnosticsBanner(
+                    diagnostics = diagnostics,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+            val currentEditor = editorState
+            if (currentEditor != null) {
+                EditorView(
+                    state = currentEditor,
+                    showFileName = false,
+                    activeLine = activeLine,
+                    errorLines = errorLines,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularWavyProgressIndicator()
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalSplitPaneApi::class)
+@Composable
+private fun StartContent(component: ProgramLoadedComponent, modifier: Modifier = Modifier) {
     val verticalSplitState = rememberSplitPaneState(initialPositionPercentage = 0.55f)
 
     VerticalSplitPane(
@@ -89,34 +187,7 @@ private fun StartContent(component: ProgramLoadedComponent, modifier: Modifier =
             }
         }
         second(minSize = 140.dp) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = MaterialTheme.shapes.large,
-                tonalElevation = 1.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (diagnostics.isNotEmpty()) {
-                        DiagnosticsBanner(
-                            diagnostics = diagnostics,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                        )
-                    }
-                    val currentEditor = editorState
-                    if (currentEditor != null) {
-                        EditorView(
-                            currentEditor,
-                            showFileName = false,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularWavyProgressIndicator()
-                        }
-                    }
-                }
-            }
+            ProgramCodePanel(component, Modifier.fillMaxSize())
         }
         verticalSplitter()
     }

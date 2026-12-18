@@ -15,7 +15,7 @@ import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import mu.KotlinLogging
-import okio.FileSystem
+import kotlinx.io.files.SystemFileSystem
 import ro.dragossusi.frontend.app.config.AppConfig
 import ro.dragossusi.frontend.app.config.Communication
 import ro.dragossusi.frontend.app.di.withAppDi
@@ -26,7 +26,7 @@ import ro.dragossusi.startup.args.StartupArgs
 fun main(args: Array<String>) {
     val logger = KotlinLogging.logger("Main")
 
-    val startupArgs = ArgProcessor(FileSystem.SYSTEM).process(args)
+    val startupArgs = ArgProcessor(SystemFileSystem).process(args)
 
     logger.info("Starting app with args $startupArgs")
 

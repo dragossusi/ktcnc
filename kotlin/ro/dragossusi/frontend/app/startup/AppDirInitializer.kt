@@ -1,7 +1,7 @@
 package ro.dragossusi.frontend.app.startup
 
 import mu.KotlinLogging
-import okio.FileSystem
+import kotlinx.io.files.FileSystem
 import ro.dragossusi.frontend.app.Files
 import ro.dragossusi.initializer.InitializerStep
 

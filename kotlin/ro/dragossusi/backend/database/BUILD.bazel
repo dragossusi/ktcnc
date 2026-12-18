@@ -12,7 +12,7 @@ kt_jvm_library(
         "@maven//:androidx_room_room_common_jvm",
         "@maven//:androidx_room_room_runtime_jvm",
         "@maven//:androidx_sqlite_sqlite_bundled_jvm",
-        "@maven//:com_squareup_okio_okio_jvm",
+        "@maven//:org_jetbrains_kotlinx_kotlinx_io_core_jvm",
         "@maven//:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm",
         "@maven//:org_kodein_di_kodein_di_jvm",
     ],
