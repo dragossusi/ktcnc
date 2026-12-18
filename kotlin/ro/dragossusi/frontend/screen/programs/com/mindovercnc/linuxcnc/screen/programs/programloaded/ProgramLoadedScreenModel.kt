@@ -61,10 +61,10 @@ class ProgramLoadedScreenModel(di: DI, componentContext: ComponentContext) :
         val machineLimits =
             with(iniFileRepository.getActiveLimits()) {
                 MachineLimits(
-                    xMin = xMinLimit!!,
-                    xMax = xMaxLimit!!,
-                    zMin = zMinLimit!!,
-                    zMax = zMaxLimit!!
+                    xMin = xMinLimit ?: 0.0,
+                    xMax = xMaxLimit ?: 0.0,
+                    zMin = zMinLimit ?: 0.0,
+                    zMax = zMaxLimit ?: 0.0
                 )
             }
         mutableState.update {

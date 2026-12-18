@@ -134,10 +134,10 @@ class VirtualLimitsUseCase(
 
     private fun applyActiveLimits() {
         with(iniFileRepository.getActiveLimits()) {
-            halRepository.setAxisLimitXMin(this.xMinLimit!!)
-            halRepository.setAxisLimitXMax(this.xMaxLimit!!)
-            halRepository.setAxisLimitZMin(this.zMinLimit!!)
-            halRepository.setAxisLimitZMax(this.zMaxLimit!!)
+            xMinLimit?.let { halRepository.setAxisLimitXMin(it) }
+            xMaxLimit?.let { halRepository.setAxisLimitXMax(it) }
+            zMinLimit?.let { halRepository.setAxisLimitZMin(it) }
+            zMaxLimit?.let { halRepository.setAxisLimitZMax(it) }
             println("---HAL Apply: $this")
         }
     }

@@ -4,10 +4,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import com.mindovercnc.linuxcnc.canvas.Canvas2DScope
 import com.mindovercnc.linuxcnc.canvas.CanvasActor
 import org.jetbrains.skia.Paint
+import org.jetbrains.skia.TextLine
 
 open class RulerActor(
     private val placement: Placement,
@@ -27,45 +30,66 @@ open class RulerActor(
     }
 
     override fun Canvas2DScope.drawInto(drawScope: DrawScope) {
+        val ppu = pixelPerUnit.takeIf { it.isFinite() && it > 0f } ?: return
+        val rangeStart = minValue.toInt()
+        val rangeEnd = maxValue.toInt()
+        if (rangeStart == 0 && rangeEnd == 0) return
+
+        // Choose a clean step so adjacent ticks are at least ~6px apart.
         val increment = when {
-            pixelPerUnit < 4f -> 10
-            pixelPerUnit in 4f..20f -> 1
-            else -> 1
+            ppu >= 6f -> 1
+            ppu >= 1.2f -> 5
+            ppu >= 0.6f -> 10
+            ppu >= 0.24f -> 25
+            ppu >= 0.12f -> 50
+            else -> 100
         }
 
-        //values are in mm, but the range of a tick will be from 10mm to 0.1mm with default being 1mm
-        val rangeStart = (minValue).toInt()
-        val rangeEnd = (maxValue).toInt()
+        val resolvedColor = lineColor ?: contentColor
+        val textSize = SkiKoFonts.default.size * drawScope.density
 
-        for (aValue in 0..rangeEnd step increment) {
-            drawTick(
-                aValue = aValue,
-                increment = increment,
-                diameterMode = diameterMode,
-                isLast = aValue == rangeEnd,
-                drawScope = drawScope
-            )
-        }
+        Paint().use { textPaint ->
+            textPaint.color = resolvedColor.toArgb()
+            SkiKoFonts.default.makeWithSize(textSize).use { scaledFont ->
+                for (aValue in 0..rangeEnd step increment) {
+                    drawTick(
+                        aValue = aValue,
+                        increment = increment,
+                        diameterMode = diameterMode,
+                        isLast = aValue == rangeEnd,
+                        resolvedColor = resolvedColor,
+                        textPaint = textPaint,
+                        scaledFont = scaledFont,
+                        drawScope = drawScope,
+                    )
+                }
 
-        for (aValue in 0 downTo rangeStart step increment) {
-            drawTick(
-                aValue = aValue,
-                increment = increment,
-                diameterMode = diameterMode,
-                isLast = aValue == rangeStart,
-                drawScope = drawScope
-            )
+                for (aValue in -increment downTo rangeStart step increment) {
+                    drawTick(
+                        aValue = aValue,
+                        increment = increment,
+                        diameterMode = diameterMode,
+                        isLast = aValue == rangeStart,
+                        resolvedColor = resolvedColor,
+                        textPaint = textPaint,
+                        scaledFont = scaledFont,
+                        drawScope = drawScope,
+                    )
+                }
+            }
         }
     }
 
-    private fun Canvas2DScope.drawTick(
+    private fun drawTick(
         aValue: Int,
         increment: Int,
         diameterMode: Boolean,
         isLast: Boolean,
-        drawScope: DrawScope
+        resolvedColor: Color,
+        textPaint: Paint,
+        scaledFont: org.jetbrains.skia.Font,
+        drawScope: DrawScope,
     ) {
-        val lineColor = lineColor?:contentColor
         val tickLength = when {
             isLast -> longLineLength
             aValue.mod(10 * increment) == 0 -> longLineLength
@@ -81,59 +105,56 @@ open class RulerActor(
         }
 
         val tickEndOffset = when (placement) {
-            Placement.Top -> tickStartOffset.plus(Offset(x = 0f, y = tickLength))
-            Placement.Bottom -> tickStartOffset.minus(Offset(x = 0f, y = tickLength))
-            Placement.Left -> tickStartOffset.plus(Offset(x = tickLength, y = 0f))
-            Placement.Right -> tickStartOffset.minus(Offset(x = tickLength, y = 0f))
+            Placement.Top -> Offset(tickStartOffset.x, tickStartOffset.y + tickLength)
+            Placement.Bottom -> Offset(tickStartOffset.x, tickStartOffset.y - tickLength)
+            Placement.Left -> Offset(tickStartOffset.x + tickLength, tickStartOffset.y)
+            Placement.Right -> Offset(tickStartOffset.x - tickLength, tickStartOffset.y)
         }
 
         drawScope.drawLine(
             start = tickStartOffset,
             end = tickEndOffset,
-            color = if (isLast) lastTickColor else lineColor,
+            color = if (isLast) lastTickColor else resolvedColor,
             strokeWidth = thickness,
-            cap = StrokeCap.Round
+            cap = StrokeCap.Round,
         )
+
         if (tickLength == longLineLength) {
-            val textOffset = getTextOffset(aValue, placement, tickEndOffset)
-            val textPaint = Paint().apply {
-                color = lineColor.toArgb()
-            }
             val value = if (diameterMode) aValue * 2 else aValue
-            val textActor = TextActor(
-                text = value.toString(),
-                offset = textOffset,
-                paint = textPaint
-            )
-            with(textActor) { drawInto(drawScope) }
+            val label = value.toString()
+            val textOffset = getTextOffset(label, value, placement, tickEndOffset)
+            drawScope.drawIntoCanvas { canvas ->
+                TextLine.make(label, scaledFont).use { textLine ->
+                    canvas.nativeCanvas.drawTextLine(
+                        textLine,
+                        textOffset.x,
+                        textOffset.y,
+                        textPaint,
+                    )
+                }
+            }
         }
     }
 
-    private fun getTextOffset(value: Int, placement: Placement, tickEndOffset: Offset): Offset {
+    private fun getTextOffset(
+        label: String,
+        value: Int,
+        placement: Placement,
+        tickEndOffset: Offset,
+    ): Offset {
         return when (placement) {
-            Placement.Top -> {
-                val xOffset = -4f * value.toString().length
-                tickEndOffset.plus(Offset(x = xOffset, y = 12f))
-            }
-
-            Placement.Bottom -> {
-                val xOffset = -4f * value.toString().length
-                tickEndOffset.plus(Offset(x = xOffset, y = -4f))
-            }
-
-            Placement.Left -> {
-                tickEndOffset.plus(Offset(x = 4f, y = 4f))
-            }
-
+            Placement.Top -> Offset(tickEndOffset.x - 4f * label.length, tickEndOffset.y + 12f)
+            Placement.Bottom -> Offset(tickEndOffset.x - 4f * label.length, tickEndOffset.y - 4f)
+            Placement.Left -> Offset(tickEndOffset.x + 4f, tickEndOffset.y + 4f)
             Placement.Right -> {
-                val xOffset = when (value.toString().length) {
+                val xOffset = when (label.length) {
                     1 -> 10f
                     2 -> 18f
                     3 -> if (value < 0) 22f else 26f
                     4 -> 30f
                     else -> 0f
                 }
-                tickEndOffset.minus(Offset(x = xOffset, y = -4f))
+                Offset(tickEndOffset.x - xOffset, tickEndOffset.y + 4f)
             }
         }
     }

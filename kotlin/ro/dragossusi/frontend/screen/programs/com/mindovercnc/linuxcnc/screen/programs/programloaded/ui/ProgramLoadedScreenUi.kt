@@ -9,58 +9,158 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mindovercnc.linuxcnc.screen.programs.programloaded.ProgramLoadedComponent
 import editor.EditorView
 import editor.FileNameHeader
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.splitpane.ExperimentalSplitPaneApi
+import org.jetbrains.compose.splitpane.HorizontalSplitPane
+import org.jetbrains.compose.splitpane.VerticalSplitPane
+import org.jetbrains.compose.splitpane.rememberSplitPaneState
 import ro.dragossusi.proto.linuxcnc.preview.ParseDiagnostic
+import splitpane.handle.horizontalSplitter
+import splitpane.handle.verticalSplitter
 
+@OptIn(ExperimentalSplitPaneApi::class)
 @Composable
 internal fun ProgramLoadedScreenUi(
     component: ProgramLoadedComponent,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier = modifier) {
-        StartContent(component, Modifier.weight(1f))
-
-        VerticalDivider(thickness = 1.dp)
-
-        EndContent(component)
+    val mainSplitState = rememberSplitPaneState(initialPositionPercentage = 0.65f)
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxSize(),
+    ) {
+        HorizontalSplitPane(
+            splitPaneState = mainSplitState,
+            modifier = Modifier.fillMaxSize().padding(12.dp),
+        ) {
+            first(minSize = 360.dp) {
+                StartContent(component, Modifier.fillMaxSize())
+            }
+            second(minSize = 320.dp) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = MaterialTheme.shapes.large,
+                    tonalElevation = 1.dp,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    EndContent(component, Modifier.fillMaxSize())
+                }
+            }
+            horizontalSplitter()
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSplitPaneApi::class)
 @Composable
 private fun StartContent(component: ProgramLoadedComponent, modifier: Modifier = Modifier) {
-    val state by component.state.collectAsState()
-    Column(modifier = modifier) {
-        ProgramCanvas(component)
-        if (state.diagnostics.isNotEmpty()) {
-            DiagnosticsBanner(
-                diagnostics = state.diagnostics,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            )
+    val diagnostics by remember(component) {
+        component.state.map { it.diagnostics }.distinctUntilChanged()
+    }.collectAsState(initial = component.state.value.diagnostics)
+
+    val editorState by remember(component) {
+        component.state.map { it.editorState }.distinctUntilChanged()
+    }.collectAsState(initial = component.state.value.editorState)
+
+    val verticalSplitState = rememberSplitPaneState(initialPositionPercentage = 0.55f)
+
+    VerticalSplitPane(
+        splitPaneState = verticalSplitState,
+        modifier = modifier,
+    ) {
+        first(minSize = 180.dp) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shape = MaterialTheme.shapes.large,
+                tonalElevation = 1.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                ProgramCanvas(component, Modifier.fillMaxSize())
+            }
         }
-        val editorState = state.editorState
-        if (editorState != null) {
-            EditorView(
-                editorState,
-                showFileName = false,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            CircularWavyProgressIndicator(modifier = Modifier.fillMaxSize())
+        second(minSize = 140.dp) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = MaterialTheme.shapes.large,
+                tonalElevation = 1.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    if (diagnostics.isNotEmpty()) {
+                        DiagnosticsBanner(
+                            diagnostics = diagnostics,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                        )
+                    }
+                    val currentEditor = editorState
+                    if (currentEditor != null) {
+                        EditorView(
+                            currentEditor,
+                            showFileName = false,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularWavyProgressIndicator()
+                        }
+                    }
+                }
+            }
         }
+        verticalSplitter()
     }
 }
 
-@Composable
-private fun EndContent(component: ProgramLoadedComponent) {
-    val state by component.state.collectAsState()
+private data class EndContentUiState(
+    val editorState: editor.EditorState?,
+    val toolChangeModel: ToolChangeModel?,
+    val currentWcs: String,
+    val positionModel: ro.dragossusi.model.PositionModel?,
+    val machineStatus: MachineStatus,
+    val activeCodes: List<com.mindovercnc.linuxcnc.domain.model.ActiveCode>,
+)
 
-    Column(modifier = Modifier.width(420.dp)) {
+@Composable
+private fun EndContent(
+    component: ProgramLoadedComponent,
+    modifier: Modifier = Modifier,
+) {
+    val state by remember(component) {
+        component.state.map {
+            EndContentUiState(
+                editorState = it.editorState,
+                toolChangeModel = it.toolChangeModel,
+                currentWcs = it.currentWcs,
+                positionModel = it.positionModel,
+                machineStatus = it.machineStatus,
+                activeCodes = it.activeCodes,
+            )
+        }.distinctUntilChanged()
+    }.collectAsState(
+        initial = component.state.value.let {
+            EndContentUiState(
+                editorState = it.editorState,
+                toolChangeModel = it.toolChangeModel,
+                currentWcs = it.currentWcs,
+                positionModel = it.positionModel,
+                machineStatus = it.machineStatus,
+                activeCodes = it.activeCodes,
+            )
+        }
+    )
+
+    Column(modifier = modifier) {
         // file name
         state.editorState?.let { editorState ->
             Surface(

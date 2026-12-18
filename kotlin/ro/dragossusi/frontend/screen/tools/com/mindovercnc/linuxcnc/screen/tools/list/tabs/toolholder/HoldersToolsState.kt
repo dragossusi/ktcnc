@@ -7,4 +7,5 @@ data class HoldersToolsState(
     val currentTool: Int = 0,
     val toolHolderDeleteModel: ToolHolderDeleteModel? = null,
     val toolHolders: List<ToolHolder> = emptyList(),
+    val isLoading: Boolean = false,
 )

@@ -203,7 +203,7 @@ class ManualTurningUseCase(
                 isTaperTurning.value -> {
                     val startPoint =
                         cncStatusRepository.cncStatusFlow
-                            .map { it.g53Position!! }
+                            .mapNotNull { it.g53Position }
                             .map { CodegenPoint(it.x * 2, it.z) } // *2 due to diameter mode
                             .first()
                     ManualTurningHelper.getTaperTurningCommand(
@@ -261,7 +261,7 @@ class ManualTurningUseCase(
             delay(100L)
         }
         commandRepository.setTaskMode(TaskMode.TASK_MODE_MANUAL)
-        val jogVelocity = motionStatusRepository.motionStatusFlow.map { it.jogVelocity!! }.first()
+        val jogVelocity = motionStatusRepository.motionStatusFlow.mapNotNull { it.jogVelocity }.first()
         val jogDirection =
             when (feedDirection) {
                 Direction.Positive -> jogVelocity

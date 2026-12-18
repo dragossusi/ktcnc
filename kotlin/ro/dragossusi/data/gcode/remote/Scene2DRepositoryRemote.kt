@@ -1,6 +1,7 @@
 package ro.dragossusi.data.gcode.remote
 
 import io.grpc.StatusException
+import kotlinx.coroutines.CancellationException
 import mu.KotlinLogging
 import okio.Path
 import ro.dragossusi.data.gcode.api.Scene2DRepository
@@ -47,6 +48,8 @@ class Scene2DRepositoryRemote(
     ): Scene2D {
         return try {
             linuxCncGrpc.previewGCode(request)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: StatusException) {
             LOG.error(e) { "PreviewGCode gRPC failed: ${e.status}" }
             Scene2D.newBuilder()
@@ -55,6 +58,16 @@ class Scene2DRepositoryRemote(
                     ParseDiagnostic.newBuilder()
                         .setIsError(true)
                         .setMessage("PreviewGCode failed: ${e.status.description ?: e.status.code}")
+                )
+                .build()
+        } catch (e: Exception) {
+            LOG.error(e) { "PreviewGCode failed" }
+            Scene2D.newBuilder()
+                .setPlane(plane)
+                .addDiagnostics(
+                    ParseDiagnostic.newBuilder()
+                        .setIsError(true)
+                        .setMessage("PreviewGCode failed: ${e.message ?: e::class.simpleName}")
                 )
                 .build()
         }

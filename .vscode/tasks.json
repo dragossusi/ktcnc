@@ -1,0 +1,99 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run ktcnc Desktop App",
+            "type": "shell",
+            "command": "bazel",
+            "args": [
+                "run",
+                "//kotlin/ro/dragossusi/frontend/app:app",
+                "--",
+                "--topbar-enabled"
+            ],
+            "group": "none",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run ktcnc Desktop App (Remote localhost)",
+            "type": "shell",
+            "command": "bazel",
+            "args": [
+                "run",
+                "//kotlin/ro/dragossusi/frontend/app:app",
+                "--",
+                "--remote",
+                "localhost",
+                "--topbar-enabled"
+            ],
+            "group": "none",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run ktcnc Backend Server",
+            "type": "shell",
+            "command": "bazel",
+            "args": [
+                "run",
+                "--config=system_python",
+                "//kotlin/ro/dragossusi/backend/server:server"
+            ],
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run ktcnc Backend Server (Mock LinuxCNC)",
+            "type": "shell",
+            "command": "bazel",
+            "args": [
+                "run",
+                "--config=system_python",
+                "//kotlin/ro/dragossusi/backend/server:server",
+                "--",
+                "--mock"
+            ],
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Bazel Test All",
+            "type": "shell",
+            "command": "bazel",
+            "args": [
+                "test",
+                "//...",
+                "--test_output=errors"
+            ],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

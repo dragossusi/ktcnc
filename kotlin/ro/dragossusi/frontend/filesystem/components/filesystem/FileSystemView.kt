@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,7 +22,7 @@ fun FileSystemView(data: FileSystemData,
 
     Box(modifier = modifier) {
         LazyColumn(modifier = Modifier.draggableScroll(scrollState, scope), state = scrollState) {
-            items(data.items) { item ->
+            items(data.items, key = { it.path }) { item ->
                 FileSystemItemView(item)
                 HorizontalDivider(thickness = 0.5.dp, color = Color.LightGray)
             }

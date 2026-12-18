@@ -11,3 +11,15 @@ build --action_env=BAZEL_CXXOPTS="-std=c++17"
 
 # optional clang config
 build:clang --repo_env=CC=clang
+
+# hermetic action env + persistent disk cache for fast incremental rebuilds across shells/IDE tasks
+build --incompatible_strict_action_env
+build --disk_cache=~/.cache/bazel-disk-cache
+build --experimental_reuse_sandbox_directories
+
+# Python version & host system Python runtime configs (for bundled linuxcnc-grpc + gcode.so ABI)
+common:py311 --@rules_python//python/config_settings:python_version=3.11
+common:py312 --@rules_python//python/config_settings:python_version=3.12
+common:py313 --@rules_python//python/config_settings:python_version=3.13
+common:py314 --@rules_python//python/config_settings:python_version=3.14
+common:system_python --extra_toolchains=@rules_python//python/runtime_env_toolchains:all

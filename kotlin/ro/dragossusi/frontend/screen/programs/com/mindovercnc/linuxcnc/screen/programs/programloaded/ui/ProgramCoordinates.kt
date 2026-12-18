@@ -1,6 +1,7 @@
 package com.mindovercnc.linuxcnc.screen.programs.programloaded.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,7 +58,11 @@ private fun AxisCoordinate(
     isDiameterMode: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.padding(horizontal = 8.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
             // val line = HorizontalAlignmentLine()
             AxisLetter(axisPosition, modifier = Modifier)
@@ -118,9 +123,12 @@ private fun Position(
                 (value * (if (isDiameterMode) 2 else 1)).toFixedDigitsString(
                     axisPosition.units.displayDigits
                 ),
-            fontSize = positionType.fontSize,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Thin,
+            style = LocalTextStyle.current.copy(
+                fontSize = positionType.fontSize,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Medium,
+                fontFeatureSettings = "tnum",
+            ),
             textAlign = TextAlign.End
         )
     } else {

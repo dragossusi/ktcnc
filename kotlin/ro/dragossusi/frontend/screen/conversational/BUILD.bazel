@@ -16,6 +16,7 @@ kt_jvm_library(
         "//kotlin/ro/dragossusi/frontend/listitem",
         "//kotlin/ro/dragossusi/frontend/numpad",
         "//kotlin/ro/dragossusi/frontend/screen/base",
+        "//kotlin/ro/dragossusi/frontend/splitpane",
         "//kotlin/ro/dragossusi/frontend/widgets",
         "//kotlin/ro/dragossusi/format",
         "//kotlin/ro/dragossusi/model",

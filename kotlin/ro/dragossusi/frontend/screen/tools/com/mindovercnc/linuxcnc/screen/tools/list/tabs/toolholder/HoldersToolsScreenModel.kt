@@ -37,8 +37,13 @@ class HoldersToolsScreenModel(di: DI, componentContext: ComponentContext) :
 
     override fun loadToolHolders() {
         coroutineScope.launch {
-            val toolList = toolHolderUseCase.getToolHolders()
-            mutableState.update { it.copy(toolHolders = toolList) }
+            mutableState.update { it.copy(isLoading = true) }
+            try {
+                val toolList = toolHolderUseCase.getToolHolders()
+                mutableState.update { it.copy(toolHolders = toolList, isLoading = false) }
+            } catch (e: Exception) {
+                mutableState.update { it.copy(isLoading = false) }
+            }
         }
     }
 
@@ -55,11 +60,16 @@ class HoldersToolsScreenModel(di: DI, componentContext: ComponentContext) :
     }
 
     override fun deleteToolHolder(toolHolder: ToolHolder) {
-        // TODO: loading state
         coroutineScope.launch {
-            toolHolderUseCase.deleteToolHolder(toolHolder)
-            cancelDeleteToolHolder()
-            loadToolHolders()
+            mutableState.update { it.copy(isLoading = true) }
+            try {
+                toolHolderUseCase.deleteToolHolder(toolHolder)
+                cancelDeleteToolHolder()
+                val toolList = toolHolderUseCase.getToolHolders()
+                mutableState.update { it.copy(toolHolders = toolList, isLoading = false) }
+            } catch (e: Exception) {
+                mutableState.update { it.copy(isLoading = false) }
+            }
         }
     }
 

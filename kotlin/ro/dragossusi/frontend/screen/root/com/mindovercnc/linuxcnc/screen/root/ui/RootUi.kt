@@ -1,5 +1,7 @@
 package com.mindovercnc.linuxcnc.screen.root.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -9,6 +11,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -21,7 +24,11 @@ import com.mindovercnc.linuxcnc.screen.root.child.RootChild
 private val iconButtonModifier = Modifier.size(48.dp)
 
 @Composable
-fun RootUi(root: RootComponent, modifier: Modifier = Modifier) {
+fun RootUi(
+    root: RootComponent,
+    modifier: Modifier = Modifier,
+    connectionLabel: String = "",
+) {
     val childStack by root.childStack.subscribeAsState()
     val state by root.state.collectAsState()
     val active = childStack.active.instance
@@ -60,7 +67,7 @@ fun RootUi(root: RootComponent, modifier: Modifier = Modifier) {
         },
     ) {
         Scaffold(
-            topBar = { NewTopAppBar(active) },
+            topBar = { NewTopAppBar(active, connectionLabel) },
             floatingActionButton = { active.Fab(Modifier) },
             modifier = Modifier.fillMaxSize(),
         ) { padding ->
@@ -73,9 +80,29 @@ fun RootUi(root: RootComponent, modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NewTopAppBar(active: RootChild) {
+private fun NewTopAppBar(active: RootChild, connectionLabel: String) {
     CenterAlignedTopAppBar(
-        title = { active.Title(Modifier) },
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                active.Title(Modifier)
+                if (connectionLabel.isNotBlank()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        shape = MaterialTheme.shapes.small,
+                    ) {
+                        Text(
+                            text = connectionLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+        },
         navigationIcon = { active.NavigationIcon(iconButtonModifier) },
         actions = { with(active) { Actions() } },
         modifier = Modifier.shadow(3.dp),

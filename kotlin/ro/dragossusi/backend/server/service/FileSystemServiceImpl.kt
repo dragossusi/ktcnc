@@ -1,5 +1,7 @@
 package ro.dragossusi.ktcnc.server.service
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
@@ -14,22 +16,36 @@ class FileSystemServiceImpl(
 
     private val normalizedRoot: Path = root.normalized()
 
-    override suspend fun getRoot(): FileResponse {
-        return normalizedRoot.toFileResponse()
+    override suspend fun getRoot(): FileResponse = withContext(Dispatchers.IO) {
+        normalizedRoot.toFileResponse()
     }
 
-    override suspend fun getFile(path: String): FileResponse {
-        return resolveWithinRoot(path).toFileResponse()
+    override suspend fun getFile(path: String): FileResponse = withContext(Dispatchers.IO) {
+        resolveWithinRoot(path).toFileResponse()
     }
 
-    override suspend fun getFilesInPath(path: String): List<FileResponse> = fileSystem
-        .list(resolveWithinRoot(path))
-        .filter { it.isDisplayable() }
-        .map { it.toFileResponse() }
+    override suspend fun getFilesInPath(path: String): List<FileResponse> =
+        withContext(Dispatchers.IO) {
+            fileSystem
+                .list(resolveWithinRoot(path))
+                .mapNotNull { entry ->
+                    val name = entry.name
+                    if (name.startsWith(".")) return@mapNotNull null
+                    val metadata = fileSystem.metadataOrNull(entry) ?: return@mapNotNull null
+                    if (!metadata.isDirectory && !entry.extension.equals("ngc", true)) {
+                        return@mapNotNull null
+                    }
+                    FileResponse(
+                        name = name,
+                        isDirectory = metadata.isDirectory,
+                        path = entry.toString(),
+                    )
+                }
+        }
 
-    override suspend fun readFileLines(path: String): List<String> {
+    override suspend fun readFileLines(path: String): List<String> = withContext(Dispatchers.IO) {
         val target = resolveWithinRoot(path)
-        return fileSystem.read(target) {
+        fileSystem.read(target) {
             readUtf8().lines()
         }
     }

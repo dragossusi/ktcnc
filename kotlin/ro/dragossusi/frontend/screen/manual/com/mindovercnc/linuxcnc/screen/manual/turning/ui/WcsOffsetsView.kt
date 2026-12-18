@@ -81,7 +81,7 @@ fun WorkpieceOffset(
                 style = MaterialTheme.typography.titleMedium,
                 text = item.coordinateSystem
             )
-            Divider(color = Color.LightGray, thickness = 0.5.dp)
+            HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
             LabelWithValue(
                 modifier = Modifier.padding(top = 8.dp),
                 paddingStart = 0.dp,

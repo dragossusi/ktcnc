@@ -8,6 +8,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draganddrop.DragAndDropTransferAction
@@ -34,8 +35,14 @@ fun FileSystemItemView(item: FileSystemItemData, modifier: Modifier = Modifier) 
             listOf(ContextMenuItem("Copy", item.onCopy))
         }
     ) {
+        val itemModifier = if (item.isDirectory) {
+            modifier.clickable(onClick = item.onClick)
+        } else {
+            val okioPath = remember(item.path) { item.path.toPath() }
+            modifier.clickable(onClick = item.onClick).fileDragSource(okioPath)
+        }
         ListItem(
-            modifier = modifier.clickable(onClick = item.onClick).fileDragSource(item.path.toPath()),
+            modifier = itemModifier,
             colors = ListItemDefaults.colors(containerColor = colorFor(item)),
             headlineContent = {
                 Text(

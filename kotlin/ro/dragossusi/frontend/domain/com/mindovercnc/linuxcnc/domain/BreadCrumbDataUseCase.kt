@@ -7,29 +7,28 @@ import okio.Path
 import okio.Path.Companion.toPath
 import ro.dragossusi.ktcnc.rpc.FileResponse
 
+@Suppress("UNUSED_PARAMETER")
 class BreadCrumbDataUseCase constructor(
     private val fileSystem: FileSystem
 ) {
 
     fun FileResponse.toBreadCrumbData(onItemClick: (Path) -> Unit): BreadCrumbData {
-        val directories = path.toPath().directories()
+        val directories = path.toPath().directories(isDirectory)
 
         return BreadCrumbData(
-            directories.map { path ->
+            directories.map { dirPath ->
                 BreadCrumbItemData(
-                    title = path.segments.lastOrNull() ?: "/",
-                    onClick = { onItemClick(path) }
+                    title = dirPath.segments.lastOrNull() ?: "/",
+                    onClick = { onItemClick(dirPath) }
                 )
             }
         )
     }
 
-
-    private fun Path.directories(): List<Path> {
+    private fun Path.directories(isDirectory: Boolean): List<Path> {
         val list = mutableListOf<Path>()
 
-        val metadata = fileSystem.metadata(this)
-        if (metadata.isDirectory) {
+        if (isDirectory) {
             list += this
         }
 

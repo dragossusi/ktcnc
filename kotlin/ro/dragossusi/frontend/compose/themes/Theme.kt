@@ -1,11 +1,16 @@
 package themes
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.dp
 import editor.LocalEditorTheme
 import editor.theme.DefaultEditorTheme
 import mu.KotlinLogging
@@ -69,6 +74,16 @@ private val DarkThemeColors =
         inverseSurface = md_theme_dark_inverseSurface,
     )
 
+private val AppShapes =
+    Shapes(
+        extraSmall = RoundedCornerShape(6.dp),
+        small = RoundedCornerShape(10.dp),
+        medium = RoundedCornerShape(16.dp),
+        large = RoundedCornerShape(22.dp),
+        extraLarge = RoundedCornerShape(28.dp),
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppTheme(darkMode: DarkMode, content: @Composable () -> Unit) {
     val useDarkTheme =
@@ -90,7 +105,13 @@ fun AppTheme(darkMode: DarkMode, content: @Composable () -> Unit) {
     val themeVariant = if (useDarkTheme) theme.dark else theme.light
 
     CompositionLocalProvider(LocalEditorTheme provides themeVariant) {
-        MaterialTheme(colorScheme = colors, typography = AppTypography, content = content)
+        MaterialExpressiveTheme(
+            colorScheme = colors,
+            motionScheme = MotionScheme.expressive(),
+            shapes = AppShapes,
+            typography = AppTypography,
+            content = content,
+        )
     }
 }
 

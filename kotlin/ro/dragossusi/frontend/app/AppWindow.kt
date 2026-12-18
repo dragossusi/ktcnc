@@ -1,13 +1,13 @@
 package ro.dragossusi.frontend.app
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalMinimumInteractiveComponentEnforcement
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.rememberWindowState
@@ -15,9 +15,9 @@ import com.arkivanov.decompose.ComponentContext
 import com.mindovercnc.linuxcnc.screen.root.createRootComponent
 import com.mindovercnc.linuxcnc.screen.root.ui.RootUi
 import ro.dragossusi.frontend.app.config.AppConfig
+import ro.dragossusi.frontend.app.config.Communication
 import themes.AppTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ApplicationScope.AppWindow(
     appConfig: AppConfig,
@@ -39,11 +39,19 @@ fun ApplicationScope.AppWindow(
         val newDensity = Density(density = appConfig.density.toFloat())
         CompositionLocalProvider(
             LocalDensity provides newDensity,
-            LocalMinimumInteractiveComponentEnforcement provides false,
+            LocalMinimumInteractiveComponentSize provides 0.dp,
         ) {
             AppTheme(appConfig.darkMode) {
                 val root = createRootComponent(componentContext)
-                RootUi(root = root, modifier = Modifier.fillMaxSize())
+                val connectionLabel = when (val comm = appConfig.communication) {
+                    Communication.Local -> "Local"
+                    is Communication.Remote -> "Remote: ${comm.host}"
+                }
+                RootUi(
+                    root = root,
+                    connectionLabel = connectionLabel,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
     }

@@ -7,14 +7,16 @@ import com.mindovercnc.linuxcnc.domain.FileSystemDataUseCase
 import com.mindovercnc.linuxcnc.screen.BaseScreenModel
 import com.mindovercnc.linuxcnc.screen.programs.preview.ProgramPreviewComponent
 import com.mindovercnc.linuxcnc.screen.programs.preview.ProgramPreviewScreenModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mu.KotlinLogging
-import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 import org.kodein.di.DI
 import org.kodein.di.instance
+import ro.dragossusi.dispatcher.IoDispatcher
 import ro.dragossusi.ktcnc.rpc.FileResponse
 
 class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentContext) :
@@ -22,15 +24,18 @@ class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentCo
     ProgramPickerComponent {
 
     private val fileSystemRepository: FileSystemRepository by di.instance()
-    private val fileSystem: FileSystem by di.instance()
     private val fileSystemDataUseCase: FileSystemDataUseCase by di.instance()
     private val breadCrumbDataUseCase: BreadCrumbDataUseCase by di.instance()
+    private val ioDispatcher: IoDispatcher by di.instance()
 
     private val logger = KotlinLogging.logger("ProgramsRootScreenModel")
+    private var folderLoadJob: Job? = null
 
     init {
         coroutineScope.launch {
-            val file = fileSystemRepository.getNcRootAppFile()
+            val file = withContext(ioDispatcher.dispatcher) {
+                fileSystemRepository.getNcRootAppFile()
+            }
             logger.info { "NC Root App File path ${file.path}" }
             setCurrentFolder(file)
         }
@@ -66,26 +71,35 @@ class ProgramPickerScreenModel(private val di: DI, componentContext: ComponentCo
     }
 
     private fun loadFolder(path: Path) {
-        coroutineScope.launch {
-            val file = fileSystemRepository.getFile(path.toString())
-            setCurrentFolder(file)
+        folderLoadJob?.cancel()
+        folderLoadJob = coroutineScope.launch {
+            val file = withContext(ioDispatcher.dispatcher) {
+                fileSystemRepository.getFile(path.toString())
+            }
+            loadFolderContentsInternal(file)
         }
     }
 
     private fun setCurrentFolder(file: FileResponse) {
+        folderLoadJob?.cancel()
+        folderLoadJob = coroutineScope.launch {
+            loadFolderContentsInternal(file)
+        }
+    }
+
+    private suspend fun loadFolderContentsInternal(file: FileResponse) {
         logger.info { "Setting current folder to $file" }
-        coroutineScope.launch {
-            val fileSystemData =
+        val (fileSystemData, breadCrumbData) = withContext(ioDispatcher.dispatcher) {
+            val fsData =
                 with(fileSystemDataUseCase) { file.toFileSystemData(onItemClick = ::selectItem) }
-            val breadCrumbData =
+            val bcData =
                 with(breadCrumbDataUseCase) {
                     file.toBreadCrumbData(onItemClick = ::loadFolder)
                 }
-            logger.info { breadCrumbData.items.joinToString { it.title } }
-
-            mutableState.update {
-                it.copy(breadCrumbData = breadCrumbData, fileSystemData = fileSystemData)
-            }
+            fsData to bcData
+        }
+        mutableState.update {
+            it.copy(breadCrumbData = breadCrumbData, fileSystemData = fileSystemData)
         }
     }
 
